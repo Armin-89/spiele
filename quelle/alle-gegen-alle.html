@@ -60,7 +60,7 @@ var said;window.addEventListener('error',function(e){if(said||!e.message)return;
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@2.18.8/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="fragen.js?v=5"></script>
+<script src="fragen.js?v=8"></script>
 <script>
 (function(){
 const PLAN=['quiz','tune','skill','est','who','quiz','react','tune','sort','skill','tf','quiz'];
@@ -198,7 +198,7 @@ function ask(){
   const names={quiz:'Quiz',est:'Schätzen',react:'Reaktion',who:'Wer von uns?',tune:'Melodie',tf:'Stimmt’s?',skill:'Geschicklichkeit',sort:'Sortieren'};
   app.append(el('div',{class:'top'},el('span',{},(q.x2?'Finale, doppelte Punkte: ':'')+(q.cat||names[q.kind])),el('span',{},`Runde ${S.n} von ${S.total}`)),el('div',{class:'bar'},bar),el('h2',{},q.t));
   let lockUI=()=>{},pad;
-  if(q.kind=='tune'){const go=()=>play(q.bpm,q.notes);app.append(el('button',{onclick:go},H?'Nochmal abspielen':'Auf meinem Handy abspielen'),el('p',{},H?'Die Melodie läuft auf deinem Handy: laut stellen, Lautlos-Schalter aus.':'Die Melodie kommt vom Handy des Gastgebers.'));if(H)go()}
+  if(q.kind=='tune'){const go=()=>play(q.bpm,q.notes);app.append(H?el('button',{onclick:go},'Nochmal abspielen'):'',el('p',{},H?'Die Melodie läuft auf deinem Handy: laut stellen, Lautlos-Schalter aus.':'Die Melodie kommt vom Handy des Gastgebers.'));if(H)go()}
   if(q.kind=='skill'){const box=el('div',{class:'arena'});app.append(box);skill(q,box,v=>answer(v,used()))}
   if(q.items){let v=[];const bs=q.items.map((o,i)=>el('button',{onclick(){v=v.includes(i)?v.filter(x=>x!==i):[...v,i];upd()}})),ok=el('button',{onclick(){answer(v,used())}},'Abschicken');const upd=()=>{bs.forEach((b,i)=>{const n=v.indexOf(i);b.textContent=(n<0?'':n+1+'. ')+q.items[i];b.style.opacity=n<0?'':'.75'});ok.disabled=v.length<4};upd();
     app.append(el('p',{},'Tippe in der richtigen Reihenfolge. Nochmal tippen nimmt zurück.'),el('div',{class:'opts'},bs),ok);lockUI=()=>[...bs,ok].forEach(b=>b.disabled=true)}
@@ -219,7 +219,7 @@ function show(){
   const q=S.q,p=S.players.find(x=>x.id===me.id),sol=q.kind=='sort'?q.order.join(' → '):['quiz','tune','tf'].includes(q.kind)?q.opts[q.sol]:q.kind=='est'?`${q.unit?nf(q.sol):q.sol} ${q.unit}`:q.kind=='who'?(q.sol||'Keiner hat abgestimmt'):null;
   app.append(el('div',{class:'top'},el('span',{},p?(p.gain?`+${p.gain} Punkte für dich`:'Diesmal keine Punkte'):''),el('span',{},`Runde ${S.n} von ${S.total}`)),el('h2',{},q.kind=='react'?'Wer war am schnellsten?':q.t));
   if(sol!=null)app.append(el('div',{class:'sol'},el('div',{class:'big'},sol),q.note?el('p',{},q.note):null));
-  if(q.kind=='tune')app.append(el('button',{class:'plain',onclick:()=>play(q.bpm,q.notes)},'Nochmal anhören'));
+  if(q.kind=='tune'&&H)app.append(el('button',{class:'plain',onclick:()=>play(q.bpm,q.notes)},'Nochmal anhören'));
   const holder=el('div');app.append(holder,el('div',{class:'grow'}),H?el('button',{class:'red',onclick:next},S.n>=S.total?'Zur Siegerehrung':'Nächste Runde'):hostWait());
   paint=()=>holder.replaceChildren(table(true))}
 function end(){
