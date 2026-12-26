@@ -34,12 +34,24 @@ label{display:grid;gap:5px}
 .pad{flex:1;min-height:320px;font-size:36px;background:var(--red)}.pad.go{background:#08a34a;font-size:64px}
 .sol{background:var(--ink);color:#fff;border-radius:16px;padding:14px 16px}.sol .big{font-size:28px;line-height:1.15}
 .cup{text-align:center}.cup svg{width:min(52vw,210px);height:auto}
-#net{position:fixed;inset:auto 0 0;background:var(--red);color:#fff;text-align:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom));font-weight:800}#net[hidden]{display:none}
+#net{position:fixed;left:0;right:0;bottom:0;background:var(--red);color:#fff;text-align:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom));font-weight:800}#net[hidden]{display:none}
 .art{display:block;width:100%;height:auto;max-height:250px}
 @media(prefers-reduced-motion:no-preference){.art .p{animation:h 1.6s ease-in-out infinite alternate}.art .p:nth-child(2n){animation-delay:-.8s}@keyframes h{to{transform:translateY(-12px)}}}
 </style></head><body>
 <main id="app"></main><div id="net" hidden role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+// Hilfen für ältere Handys (z. B. iPhone 7 mit iOS 15 und älter)
+(function(){
+var A=Array.prototype,E=Element.prototype;
+if(!A.at)Object.defineProperty(A,'at',{value:function(n){return this[n<0?this.length+n:n]}});
+if(!E.replaceChildren)E.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};
+var C=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;
+if(C&&!C.roundRect)C.roundRect=function(x,y,w,h,r){r=Math.min(r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=function(){this.g=function(){f()};addEventListener('resize',this.g)};this.disconnect=function(){removeEventListener('resize',this.g)}};
+var said;window.addEventListener('error',function(e){if(said||!e.message)return;said=1;var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:12px;background:#1d1533;color:#fff;font:15px sans-serif;z-index:9';d.textContent='Fehler: '+e.message+' (Zeile '+e.lineno+'). '+((navigator.userAgent.match(/OS [\d_]+/)||[''])[0]).replace(/_/g,'.');d.onclick=function(){d.parentNode.removeChild(d)};document.body.appendChild(d)});
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 {
