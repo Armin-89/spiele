@@ -6,8 +6,8 @@
 h1,h2{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;margin:0;line-height:1}h1{font-size:46px;padding:28px 22px 20px}h2{font-size:clamp(42px,13vw,72px)}p{margin:10px 0 0;max-width:30em}
 a{display:grid;align-content:center;padding:28px 22px;color:inherit;text-decoration:none}a:focus-visible{outline:5px solid #22203a;outline-offset:-8px}.a{background:#ffc928}.b{background:#2368b4;color:#fff}</style></head><body>
 <h1>Spieleabend</h1>
-<a class="a" href="alle-gegen-alle.html?v=3"><h2>Alle gegen alle</h2><p>Quiz, Schätzen, Reaktion und „Wer von uns?“ für 2 bis 16 Handys.</p></a>
-<a class="b" href="turmzoff.html?v=3"><h2>Turmzoff</h2><p>Tower Defense, allein oder mit bis zu 8 Handys gegeneinander.</p></a>
+<a class="a" href="alle-gegen-alle.html?v=4"><h2>Alle gegen alle</h2><p>Quiz, Schätzen, Reaktion und „Wer von uns?“ für 2 bis 16 Handys.</p></a>
+<a class="b" href="turmzoff.html?v=4"><h2>Turmzoff</h2><p>Tower Defense, allein oder mit bis zu 8 Handys gegeneinander.</p></a>
 <script>
 // Raumcode (#AXXXX) und ?host an die Spiele weiterreichen
 const go=()=>{const c=location.hash.match(/^#[ABC][A-Z]{4}$/);if(c)document.querySelectorAll('a').forEach(a=>a.href=a.getAttribute('href').split(/[&#]/)[0]+(/[?&]host\b/.test(location.search)?'&host':'')+c[0])};go();addEventListener('hashchange',go);
