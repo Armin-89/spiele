@@ -38,6 +38,9 @@ label{display:grid;grid-gap:5px;gap:5px}
 .art{display:block;width:100%;height:auto;max-height:250px}
 @media(prefers-reduced-motion:no-preference){.art .p{animation:h 1.6s ease-in-out infinite alternate}.art .p:nth-child(2n){animation-delay:-.8s}@keyframes h{to{transform:translateY(-12px)}}}
 
+.arena{position:relative;flex:1;min-height:340px;background:#1d1533;color:#fff;border-radius:20px;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.mid{position:absolute;left:0;right:0;top:36%;text-align:center;font:400 64px/1 "Lilita One",sans-serif;pointer-events:none}.hint{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;pointer-events:none}.dot{position:absolute;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:#ffc928;box-shadow:none}.dot:active{transform:none}
+.lane{position:absolute;left:18px;right:18px;top:40%;height:70px;background:#3a3158;border-radius:12px;pointer-events:none}.lane b{position:absolute;left:50%;top:-10px;bottom:-10px;width:8px;margin-left:-4px;background:#ffc928;border-radius:4px}.lane i{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff;border-radius:3px}
+.nums{position:absolute;left:10px;right:10px;top:10px;bottom:10px;display:flex;flex-wrap:wrap}.nums button{width:calc(25% - 8px);height:calc(25% - 8px);min-height:0;margin:4px;padding:0;font-size:27px;background:#4a3f70;box-shadow:none}.nums button:active{transform:none}
 .nogap #app>*+*{margin-top:14px}.nogap .chips>*{margin:0 6px 6px 0}.nogap .row>*+*,.nogap .foes>*+*{margin-left:8px}
 </style></head><body>
 <main id="app"></main><div id="net" hidden role="status"></div>
@@ -57,152 +60,10 @@ var said;window.addEventListener('error',function(e){if(said||!e.message)return;
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@2.18.8/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="fragen.js?v=5"></script>
 <script>
-{
-// ---------- Fragen: hier einfach eigene ergänzen ----------
-// Neue Fragen in jeder Liste hinten anhängen, damit sich gemerkte Fragen nicht verschieben.
-// Quiz: "Frage|richtig|falsch|falsch|falsch", "# Name" beginnt ein Thema
-const QUIZ=`Wie viele Herzen hat ein Oktopus?|Drei|Eins|Zwei|Fünf
-Welches Metall ist bei Raumtemperatur flüssig?|Quecksilber|Zinn|Blei|Zink
-Was ist die Hauptstadt von Australien?|Canberra|Sydney|Melbourne|Perth
-Wie viele Tasten hat ein normales Klavier?|88|76|84|92
-Welche Stadt hieß früher Konstantinopel?|Istanbul|Athen|Ankara|Izmir
-Welches chemische Symbol hat Gold?|Au|Ag|Go|Gd
-Welcher ist der längste Knochen des Menschen?|Oberschenkelknochen|Schienbein|Oberarmknochen|Elle
-Wer malte die Mona Lisa?|Leonardo da Vinci|Michelangelo|Raffael|Botticelli
-Welcher Fluss fließt durch Heidelberg?|Neckar|Rhein|Main|Donau
-Welche Blutgruppe gilt als Universalspender?|0 negativ|AB positiv|A negativ|B positiv
-Welcher ist der kleinste Staat der Welt?|Vatikanstadt|Monaco|San Marino|Liechtenstein
-Welches dieser Instrumente ist ein Holzblasinstrument?|Saxofon|Trompete|Tenorhorn|Posaune
-Woraus wird Tequila gemacht?|Agave|Zuckerrohr|Mais|Kartoffeln
-Wie viele Felder hat ein Schachbrett?|64|49|81|100
-Welches Gas macht den größten Teil der Luft aus?|Stickstoff|Sauerstoff|Kohlendioxid|Argon
-Wer komponierte „Die Zauberflöte“?|Mozart|Beethoven|Haydn|Bach
-Zu welchem Land gehört die Weihnachtsinsel?|Australien|Neuseeland|Indonesien|Großbritannien
-Was brachten die Weisen aus dem Morgenland nicht mit?|Silber|Gold|Weihrauch|Myrrhe
-Aus welchem Land stammt „Stille Nacht“?|Österreich|Deutschland|Schweiz|Italien
-Wie heißt der 26. Dezember in Großbritannien?|Boxing Day|Turkey Day|Santa Day|Pudding Day
-Was ist die Hauptstadt von Kanada?|Ottawa|Toronto|Montreal|Vancouver
-In welcher Einheit misst man elektrischen Widerstand?|Ohm|Volt|Ampere|Watt
-Wie viele Spieler einer Handballmannschaft stehen normalerweise auf dem Feld?|7|6|8|11
-Womit bezahlt man in Japan?|Yen|Yuan|Won|Baht
-Welches ist das größte Organ des Menschen?|Haut|Leber|Lunge|Darm
-Welcher Planet ist der größte im Sonnensystem?|Jupiter|Saturn|Neptun|Uranus
-Wie viele Saiten hat eine Geige?|4|3|5|6
-Welcher Planet ist der Sonne am nächsten?|Merkur|Venus|Mars|Erde
-# Musik
-Wie viele Linien hat ein Notensystem?|5|4|6|7
-Wie viele Ventile hat eine normale Trompete?|3|2|4|5
-Was bedeutet „piano“ in der Musik?|leise|langsam|laut|schnell
-Was bedeutet „crescendo“?|lauter werden|leiser werden|schneller werden|langsamer werden
-Welche Band sang „Bohemian Rhapsody“?|Queen|ABBA|The Beatles|Pink Floyd
-Aus welchem Land kommt ABBA?|Schweden|Norwegen|Dänemark|Finnland
-Mit welchem Lied gewann Nicole 1982 den Grand Prix?|Ein bisschen Frieden|Wunder gibt es immer wieder|Dschinghis Khan|Satellite
-Wer gewann 2010 den Eurovision Song Contest für Deutschland?|Lena|Max Mutzke|Guildo Horn|Roman Lob
-Wer sang „99 Luftballons“?|Nena|Nina Hagen|Kim Wilde|Hubert Kah
-Welcher Sänger hieß eigentlich Farrokh Bulsara?|Freddie Mercury|Elton John|David Bowie|George Michael
-Aus welcher Stadt kamen die Beatles?|Liverpool|Manchester|London|Birmingham
-Wer komponierte „Die vier Jahreszeiten“?|Vivaldi|Händel|Verdi|Haydn
-Wie viele Saiten hat eine klassische Gitarre?|6|4|5|7
-Welches Instrument machte Louis Armstrong berühmt?|Trompete|Saxofon|Klavier|Posaune
-Wer komponierte „An der schönen blauen Donau“?|Johann Strauss (Sohn)|Johannes Brahms|Franz Liszt|Franz Schubert
-Womit entsteht der Ton bei einer Klarinette?|Rohrblatt|Kesselmundstück|Saite|Fell
-Wie nennt man ein Stück für vier Musiker?|Quartett|Terzett|Quintett|Sextett
-Wer gilt als „King of Pop“?|Michael Jackson|Elvis Presley|Prince|Stevie Wonder
-Welche Taktart hat ein Walzer?|3/4|4/4|2/4|5/4
-Welches Zeichen erhöht eine Note um einen Halbton?|Kreuz|B|Auflösungszeichen|Fermate
-Wer singt „Atemlos durch die Nacht“?|Helene Fischer|Andrea Berg|Beatrice Egli|Vanessa Mai
-Wer ist der Sänger von Rammstein?|Till Lindemann|Campino|Farin Urlaub|Peter Maffay
-Womit verändert man bei der Posaune hauptsächlich die Tonhöhe?|Zug|Klappen|Pedale|Drehregler
-Was macht ein Dirigent mit dem Auftakt?|Er gibt Einsatz und Tempo vor|Er beendet das Stück|Er stimmt die Instrumente|Er verteilt die Noten
-# Erdkunde
-Welches ist das flächenmäßig größte Land der Welt?|Russland|Kanada|China|USA
-Welcher ist der größte Ozean?|Pazifik|Atlantik|Indischer Ozean|Arktischer Ozean
-Was ist die Hauptstadt der Türkei?|Ankara|Istanbul|Izmir|Antalya
-Was ist die Hauptstadt der Schweiz (Bundesstadt)?|Bern|Zürich|Genf|Basel
-Auf welchem Kontinent liegt Ägypten zum größten Teil?|Afrika|Asien|Europa|Südamerika
-Welches Land hat ein Ahornblatt auf der Flagge?|Kanada|Libanon|Schweden|Neuseeland
-In welchem Land steht Machu Picchu?|Peru|Mexiko|Chile|Bolivien
-Welches Bundesland ist flächenmäßig das größte?|Bayern|Niedersachsen|Baden-Württemberg|Nordrhein-Westfalen
-An welchem Fluss liegt Dresden?|Elbe|Oder|Spree|Weser
-Was ist die Hauptstadt von Island?|Reykjavik|Oslo|Nuuk|Helsinki
-# Natur
-Welches ist das schnellste Landtier?|Gepard|Löwe|Antilope|Strauß
-Wie viele Beine hat eine Spinne?|8|6|10|12
-Welches Tier ist das größte der Welt?|Blauwal|Elefant|Walhai|Riesenkalmar
-Wie heißt ein männliches Wildschwein?|Keiler|Bache|Frischling|Rammler
-Welcher Vogel legt seine Eier in fremde Nester?|Kuckuck|Elster|Specht|Eichelhäher
-Was fressen Koalas fast ausschließlich?|Eukalyptusblätter|Bambus|Gras|Nüsse
-Welcher Baum wirft im Herbst seine Nadeln ab?|Lärche|Fichte|Tanne|Kiefer
-Wie viele Flügel hat eine Biene?|4|2|6|8
-Welches ist das härteste natürliche Mineral?|Diamant|Quarz|Topas|Korund
-Welcher Planet heißt auch der Rote Planet?|Mars|Venus|Merkur|Jupiter
-Wo sitzt die Schilddrüse?|am Hals|im Bauch|hinter dem Auge|in der Achsel
-# Technik
-Aus welchen Metallen besteht Messing vor allem?|Kupfer und Zink|Kupfer und Zinn|Eisen und Nickel|Aluminium und Blei
-Aus welchen Metallen besteht klassische Bronze?|Kupfer und Zinn|Kupfer und Zink|Eisen und Chrom|Silber und Blei
-Was misst man mit einem Messschieber?|Längen und Durchmesser|Temperatur|Luftdruck|Drehzahl
-Wofür steht LED?|Leuchtdiode|Laserdrucker|Langzeitbatterie|Ladeelektronik
-Wie viele Bits hat ein Byte?|8|4|16|10
-Wer erfand den Buchdruck mit beweglichen Metalllettern in Europa?|Johannes Gutenberg|Martin Luther|Albrecht Dürer|Adam Ries
-Welche Firma brachte 2007 das iPhone heraus?|Apple|Samsung|Nokia|Sony
-Was wandelt eine Solarzelle in Strom um?|Licht|Wind|Schall|Druck
-In welche Richtung dreht man eine normale Schraube zum Festziehen?|im Uhrzeigersinn|gegen den Uhrzeigersinn|abwechselnd|egal
-Welche Farbe hat der Schutzleiter in deutschen Kabeln?|grün-gelb|blau|braun|schwarz
-Welche Zündung braucht ein Dieselmotor?|Selbstzündung|Zündkerze|Laserzündung|Magnetzündung
-# Essen und Trinken
-Was ist die Hauptzutat von Guacamole?|Avocado|Gurke|Erbsen|Limette
-Aus welchem Land kommt Feta ursprünglich?|Griechenland|Italien|Türkei|Spanien
-Woraus macht man Marzipan?|Mandeln|Haselnüsse|Walnüsse|Kokos
-Welche Hülsenfrucht steckt in klassischem Hummus?|Kichererbse|Linse|Sojabohne|Kidneybohne
-Welches Gewürz ist nach Gewicht das teuerste?|Safran|Vanille|Zimt|Kardamom
-Was gehört laut Reinheitsgebot nicht ins Bier?|Zucker|Hopfen|Malz|Wasser
-Was ist in einer klassischen Carbonara nicht drin?|Sahne|Ei|Pecorino|Schweinebacke
-Aus welchen Früchten wird Wein hauptsächlich gemacht?|Trauben|Kirschen|Äpfel|Pflaumen
-Welche Nudeln sind schmetterlingsförmig?|Farfalle|Penne|Fusilli|Rigatoni
-Womit wird Sauerkraut haltbar gemacht?|Milchsäuregärung|Räuchern|Zuckern|Trocknen
-# Geschichte
-In welchem Jahr fiel die Berliner Mauer?|1989|1987|1990|1991
-Wer betrat als erster Mensch den Mond?|Neil Armstrong|Buzz Aldrin|Juri Gagarin|Michael Collins
-Wer war der erste Bundeskanzler?|Konrad Adenauer|Ludwig Erhard|Theodor Heuss|Willy Brandt
-Welches Volk baute Machu Picchu?|Inka|Maya|Azteken|Wikinger
-Wo begannen die Olympischen Spiele der Antike?|Olympia|Athen|Sparta|Rom
-In welcher Stadt wurde Kennedy 1963 erschossen?|Dallas|Washington|New York|Chicago
-Womit bezahlte man in Deutschland vor dem Euro?|D-Mark|Schilling|Franken|Gulden
-Welcher Vulkan verschüttete Pompeji?|Vesuv|Ätna|Stromboli|Teide
-Zu welchem Reich gehörte Kleopatra?|Ägypten|Persien|Rom|Karthago
-# Film und Sport
-Wie heißt der Zauberschüler mit der Blitznarbe?|Harry Potter|Ron Weasley|Frodo|Merlin
-Wie oft wurde Deutschland bis 2022 Fußball-Weltmeister der Männer?|4|3|5|2
-Wer schoss im WM-Finale 2014 das Siegtor?|Mario Götze|Thomas Müller|Miroslav Klose|Toni Kroos
-Wie lang ist eine Runde im Leichtathletikstadion?|400 Meter|300 Meter|500 Meter|800 Meter
-Welches Schiff spielt die Hauptrolle in James Camerons Film von 1997?|Titanic|Bismarck|Bounty|Poseidon
-Wie viele Punkte bringt das Bullseye beim Dart?|50|25|60|100
-Wie viele Ringe hat das olympische Symbol?|5|4|6|7
-Wie viele Karten bekommt jeder beim Skat?|10|8|12|7
-Wer spielte in „Terminator“ die Titelrolle?|Arnold Schwarzenegger|Sylvester Stallone|Bruce Willis|Jean-Claude Van Damme
-Wie viele Kegel stehen beim Kegeln?|9|10|8|12
-# Baden-Württemberg
-Welches Überschallflugzeug steht auf dem Dach des Technik Museums Sinsheim?|Concorde|Starfighter|Eurofighter|SR-71 Blackbird
-Welcher ist der höchste Berg Baden-Württembergs?|Feldberg|Belchen|Katzenbuckel|Hornisgrinde
-Welche Stadt hat den höchsten Kirchturm Baden-Württembergs?|Ulm|Freiburg|Heilbronn|Konstanz
-In welcher Stadt fuhr Karl Drais 1817 mit seinem Laufrad los?|Mannheim|Stuttgart|Tübingen|Pforzheim
-Welcher See liegt zwischen Deutschland, Österreich und der Schweiz?|Bodensee|Titisee|Chiemsee|Genfer See
-Was steckt traditionell in schwäbischen Maultaschen?|Brät und Spinat|Käse und Schinken|Pflaumenmus|Lachs
-Welche Stadt wurde als Fächerstadt angelegt?|Karlsruhe|Mannheim|Heilbronn|Ulm`.split('\n').reduce((a,l)=>{if(l[0]=='#')a.cat=l.slice(2);else{const x=l.split('|');x.cat=a.cat||'Querbeet';a.push(x)}return a},[]);
-// Schätzen: [Frage, Lösung, Einheit]
-const EST=[['Wie viele Knochen hat ein erwachsener Mensch?',206,'Knochen'],['Wie hoch ist der Eiffelturm mit Antenne?',330,'Meter'],['Wie hoch ist die Zugspitze?',2962,'Meter'],['In welchem Jahr sank die Titanic?',1912,''],['Wie viele Meter hat ein Marathon?',42195,'Meter'],['Wie hoch ist der Mount Everest?',8849,'Meter'],['Wie lang ist der Äquator?',40075,'Kilometer'],['In welchem Jahr begann der Bau des Kölner Doms?',1248,''],['Wie weit ist der Mond im Mittel entfernt?',384400,'Kilometer'],['Wie hoch ist der Berliner Fernsehturm?',368,'Meter'],['Wie schnell ist Schall in Luft bei 20 °C?',343,'Meter pro Sekunde'],['In welchem Jahr meldete Carl Benz sein Auto zum Patent an?',1886,''],['Bei wie viel Grad Celsius schmilzt Eisen?',1538,'°C'],
-['Wie lang ist der Neckar?',362,'Kilometer'],['Wie hoch ist der Turm des Ulmer Münsters (gerundet)?',162,'Meter'],['In welchem Jahr wurde Mozart geboren?',1756,''],['Auf wie viel Hertz ist der Kammerton A genormt?',440,'Hertz'],['In welchem Jahr war die erste Fußball-WM?',1930,''],['Wie viele Karten hat ein Skatspiel (ohne Joker)?',32,'Karten'],['Wie viele Minuten hat eine Woche?',10080,'Minuten'],['Wie viele Sekunden hat ein Tag?',86400,'Sekunden'],['Wie tief ist der Bodensee an der tiefsten Stelle?',251,'Meter'],['Wie lang ist der Gotthard-Basistunnel (gerundet)?',57,'Kilometer'],['Wie hoch ist der Kilimandscharo?',5895,'Meter'],['Wie schnell ist Licht im Vakuum?',299792,'Kilometer pro Sekunde'],['Wie viele Zähne hat ein vollständiges Milchgebiss?',20,'Zähne'],['In welchem Jahr kam das erste iPhone heraus?',2007,''],['In welchem Jahr wurde Johann Sebastian Bach geboren?',1685,''],['Welche Nummer hat Mozarts Requiem im Köchelverzeichnis?',626,''],['In welchem Jahr landete der erste Mensch auf dem Mond?',1969,''],['Wie viel Zentimeter hoch ist eine Tischtennisplatte?',76,'Zentimeter'],['Wie breit ist ein Fußballtor?',7.32,'Meter']];
-// Wahr oder falsch: [Aussage, stimmt es?, Erklärung]
-const TF=[['Honig hält sich gut verschlossen jahrelang.',1,'Er enthält kaum Wasser, Bakterien haben keine Chance.'],['Vom Mond aus sieht man die Chinesische Mauer mit bloßem Auge.',0,'Sie ist viel zu schmal dafür.'],['Botanisch gesehen ist die Banane eine Beere.',1,'Die Erdbeere dagegen ist keine.'],['Das Saxofon ist nach seinem Erfinder benannt.',1,'Der Belgier Adolphe Sax entwickelte es um 1840.'],['Ein Blitz schlägt nie zweimal an derselben Stelle ein.',0,'Hohe Türme trifft es sogar mehrmals im Jahr.'],['Eisbären haben unter dem Fell schwarze Haut.',1,'Nur das Fell wirkt weiß.'],['Goldfische vergessen alles nach drei Sekunden.',0,'Sie können sich Dinge monatelang merken.'],['Auf der Venus dauert eine Drehung um sich selbst länger als ein Jahr.',1,'243 Erdentage gegen 225 Erdentage.'],['Beethoven war fast taub, als er seine 9. Sinfonie schrieb.',1,'Den Applaus der Uraufführung soll er nicht gehört haben.'],['Es gab schon Haie, bevor es Bäume gab.',1,'Haie gibt es seit über 400 Millionen Jahren.'],['Kolibris können rückwärts fliegen.',1,'Sie drehen dafür die Flügel im Gelenk.'],['Napoleon war für seine Zeit ungewöhnlich klein.',0,'Mit knapp 1,70 Meter war er eher Durchschnitt.'],['Eine Oktave besteht aus zwölf Halbtonschritten.',1,'Am Klavier: sieben weiße und fünf schwarze Tasten.'],['Reines, destilliertes Wasser leitet Strom sehr gut.',0,'Erst gelöste Salze machen Wasser leitfähig.'],['Aluminium wird von einem Magneten stark angezogen.',0,'Eisen, Nickel und Kobalt schon.'],['Strauße stecken bei Gefahr den Kopf in den Sand.',0,'Sie laufen weg oder ducken sich flach.'],['Die Tuba ist das tiefste Blechblasinstrument im normalen Orchester.',1,'Ausgerollt ist ihr Rohr mehrere Meter lang.'],['Mozart komponierte schon als Fünfjähriger.',1,'Sein Vater schrieb die ersten Stücke auf.'],['Eine Klarinette gehört zu den Blechblasinstrumenten.',0,'Sie ist ein Holzblasinstrument.'],['Schokolade kann für Hunde giftig sein.',1,'Schuld ist das Theobromin im Kakao.'],['Fledermäuse sind blind.',0,'Sie sehen, orientieren sich nachts aber vor allem per Ultraschall.'],['Warme Luft kann mehr Wasserdampf aufnehmen als kalte.',1,'Darum beschlagen kalte Scheiben.']];
-// Sortieren: [Frage, richtige Reihenfolge]
-const SORT=[['Vom kleinsten zum größten Planeten','Merkur|Mars|Erde|Jupiter'],['Komponisten: Wer wurde zuerst geboren?','Bach|Mozart|Beethoven|Wagner'],['Vom höchsten zum tiefsten Instrument','Piccoloflöte|Klarinette|Tenorhorn|Tuba'],['Notenwerte: von kurz nach lang','Achtel|Viertel|Halbe|Ganze'],['Erfindungen: von alt nach neu','Buchdruck|Dampfmaschine|Telefon|Internet'],['Berge: vom niedrigsten zum höchsten','Brocken|Feldberg im Schwarzwald|Zugspitze|Mont Blanc'],['Städte: von wenigen zu vielen Einwohnern','Heidelberg|Mannheim|Stuttgart|Köln'],['Flüsse: von kurz nach lang','Neckar|Rhein|Donau|Nil'],['Städte: von Norden nach Süden','Hamburg|Hannover|Frankfurt am Main|München'],['Lautstärke: von leise nach laut','pianissimo|piano|mezzoforte|fortissimo'],['Tempo: von langsam nach schnell','Largo|Andante|Allegro|Presto'],['Was schmilzt zuerst, wenn man erhitzt?','Zinn|Aluminium|Kupfer|Eisen'],['Tonträger: von alt nach neu','Schallplatte|Musikkassette|CD|MP3-Player'],['Was war zuerst?','Mauerbau|Mondlandung|Mauerfall|Euro-Bargeld'],['Höchsttempo: von langsam nach schnell','Gepard|ICE|Schall in Luft|Licht'],['Von wenigen zu vielen Musikern','Duo|Trio|Quartett|Quintett']];
-// Melodien (alle gemeinfrei): [Name, Gruppe, Schläge pro Minute, Noten]; "-" ist eine Pause, Zahl = Länge in Schlägen
-const TUNE=[['Freude schöner Götterfunken','k',130,'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2'],['Für Elise','k',75,'E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4 -:.5 C4:.5 E4:.5 A4:.5 B4 -:.5 E4:.5 G#4:.5 B4:.5 C5:1.5'],['Hochzeitsmarsch (Wagner)','k',80,'C4 F4:.75 F4:.25 F4:2 C4 G4:.75 E4:.25 F4:2'],['Eine kleine Nachtmusik','k',135,'G4 -:.5 D4:.5 G4 -:.5 D4:.5 G4:.5 D4:.5 G4:.5 B4:.5 D5 - C5 -:.5 A4:.5 C5 -:.5 A4:.5 C5:.5 A4:.5 F#4:.5 A4:.5 D4'],['Beethovens Fünfte','k',140,'-:.5 G4:.5 G4:.5 G4:.5 D#4:3 -:.5 F4:.5 F4:.5 F4:.5 D4:3.5'],['Morgenstimmung (Grieg)','k',95,'B4:.5 G#4:.5 F#4:.5 E4:.5 F#4:.5 G#4:.5 B4:.5 G#4:.5 F#4:.5 E4:.5 F#4:.5 G#4:.5 B4:.5 G#4:.5 B4:.5 C#5:.5 G#4:.5 C#5:.5 B4:.5 G#4:.5 F#4:.5 E4:1.5'],['Can-Can (Offenbach)','k',150,'C4:2 D4:.5 F4:.5 E4:.5 D4:.5 G4 G4 G4:.5 A4:.5 E4:.5 F4:.5 D4 D4 D4:.5 F4:.5 E4:.5 D4:.5 C4:.5 C5:.5 B4:.5 A4:.5 G4:.5 F4:.5 E4:.5 D4:.5 C4'],['Auf in den Kampf, Torero (Carmen)','k',105,'C5 D5:.75 C5:.25 A4 A4 A4:.75 G4:.25 A4:.75 A#4:.25 A4:2'],
-['Alle meine Entchen','v',140,'C4 D4 E4 F4 G4:2 G4:2 A4 A4 A4 A4 G4:4'],['Bruder Jakob','v',130,'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2'],['Hänschen klein','v',130,'G4 E4 E4:2 F4 D4 D4:2 C4 D4 E4 F4 G4 G4 G4:2'],['Kuckuck, Kuckuck, ruft’s aus dem Wald','v',130,'G4 E4 - G4 E4 - D4 C4 D4 C4:2'],['Happy Birthday','v',110,'G4:.75 G4:.25 A4 G4 C5 B4:2 G4:.75 G4:.25 A4 G4 D5 C5:2'],['Oh When the Saints','v',170,'C4 E4 F4 G4:5 C4 E4 F4 G4:5 C4 E4 F4 G4:2 E4:2 C4:2 E4:2 D4:4'],['La Cucaracha','v',125,'C4:.5 C4:.5 C4:.5 F4:1.5 A4 C4:.5 C4:.5 C4:.5 F4:1.5 A4:1.5 F4 F4:.5 E4:.5 E4:.5 D4:.5 D4:.5 C4:2'],
-['Jingle Bells','w',170,'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4'],['Stille Nacht','w',100,'G4:1.5 A4:.5 G4 E4:3 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 B4:3 C5:2 C5 G4:3'],['O Tannenbaum','w',95,'C4 F4:.75 F4:.25 F4:1.5 G4:.5 A4:.75 A4:.25 A4:1.5 A4:.5 G4:.5 A4:.5 A#4 E4 G4 F4'],['Morgen kommt der Weihnachtsmann','w',130,'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'],['Ihr Kinderlein, kommet','w',100,'G4:.5 G4 E4:.5 G4:.5 G4 E4:.5 G4:.5 F4 D4:.5 F4:.5 E4:1.5']];
-const WHO=['verschläft am ehesten einen wichtigen Termin','würde im Dschungelcamp am längsten durchhalten','isst heimlich die letzten Plätzchen','verläuft sich trotz Navi','lacht im unpassendsten Moment','gibt einen Lottogewinn am schnellsten aus','hat die meisten ungelesenen Nachrichten','repariert lieber selbst, statt etwas neu zu kaufen','singt am lautesten im Auto','würde beim Monopoly schummeln','braucht morgens am längsten im Bad','redet am liebsten mit Tieren','kommt am ehesten mit einer völlig verrückten Idee um die Ecke','schläft beim Filmabend als Erstes ein','diskutiert mit dem Navi','kauft im Baumarkt am meisten, was nicht auf der Liste stand','hat am Handy die meisten offenen Tabs','kommt zu spät und behauptet, es war Stau','würde auf der Bühne am ehesten den Text vergessen und trotzdem weitersingen','nimmt am ehesten einen fremden Hund mit nach Hause','sagt „nur noch eine Folge“ und schaut die ganze Staffel','macht aus jeder Kleinigkeit ein Projekt','klaut anderen die Pommes vom Teller','könnte ohne Kaffee keinen Tag überstehen','fängt beim Aufräumen an, alte Fotos anzuschauen','würde als Erstes auf der Tanzfläche stehen','erklärt Spielregeln am längsten','hat für jedes Problem Kabelbinder oder Klebeband dabei','würde einen Zombie-Angriff überleben','packt für zwei Tage einen Koffer für zwei Wochen','erzählt dieselbe Geschichte am häufigsten','gewinnt nicht gern, sondern verliert nur sehr schlecht'];
-const PLAN=['quiz','tune','est','react','who','quiz','sort','tf','tune','quiz'];
+(function(){
+const PLAN=['quiz','tune','skill','est','who','quiz','react','tune','sort','skill','tf','quiz'];
 const BROKER={A:'wss://broker.emqx.io:8084/mqtt',B:'wss://broker.hivemq.com:8884/mqtt',C:'wss://test.mosquitto.org:8081/mqtt'};
 const RANK=[1000,750,550,400,300,200];
 // ---------- Helfer ----------
@@ -255,6 +116,7 @@ function hear(d){if(!H||!d||typeof d.id!='string'||d.id.length>20)return;
     if(k=='sort')ok=Array.isArray(v)&&v.length==4&&[0,1,2,3].every(i=>v.includes(i));
     if(k=='who')ok=H.q.opts.some(o=>o.id===v);
     if(k=='est')ok=Number.isFinite(v);
+    if(k=='skill')ok=Number.isFinite(v)&&v>=0;
     if(k=='react')ok=v===-1||(Number.isFinite(v)&&v>0);
     if(!ok)return;
     H.ans[d.id]={v,ms:Math.max(0,Math.min(H.q.limit,Number(d.ms)||0))};
@@ -269,6 +131,12 @@ function next(){
   H.n++;H.phase='ask';H.ans={};let q;
   if(kind=='quiz'){const [t,...o]=pickQuiz(),m=mix(o);q={cat:H.cat,t,opts:m,sol:m.indexOf(o[0]),limit:20000}}
   if(kind=='est'){const [t,sol,unit]=pick(kind,EST);q={t,sol,unit,limit:40000}}
+  if(kind=='skill'){const [game,t]=pick(kind,SKILL);q={game,t};
+    if(game=='stop'){q.goal=5+rnd(6);q.t=`Stoppe nach genau ${q.goal} Sekunden!`;q.limit=(q.goal+14)*1000}
+    if(game=='tap')q.limit=16000;
+    if(game=='aim'){q.pts=Array.from({length:12},()=>[8+rnd(74),6+rnd(76)]);q.limit=30000}
+    if(game=='bar')q.limit=30000;
+    if(game=='num'){q.nums=mix(Array.from({length:16},(_,i)=>i+1));q.limit=50000}}
   if(kind=='tf'){const [t,ok,note]=pick(kind,TF);q={t,opts:['Stimmt','Stimmt nicht'],sol:ok?0:1,note,limit:15000}}
   if(kind=='sort'){const [t,o]=pick(kind,SORT),l=o.split('|');let m;do m=mix(l);while(m.join('|')==o);q={t,items:m,order:l,limit:40000}}
   if(kind=='tune'){const x=pick(kind,TUNE),o=mix([x[0],...mix(TUNE.filter(y=>y[1]==x[1]&&y!==x)).slice(0,3).map(y=>y[0])]);q={t:'Welche Melodie ist das?',bpm:x[2],notes:x[3],opts:o,sol:o.indexOf(x[0]),limit:35000}}
@@ -281,6 +149,7 @@ function reveal(){
   if(q.kind=='sort')for(const id in ans){const p=ans[id].v.map(i=>q.order.indexOf(q.items[i]));let c=0;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(p[i]<p[j])c++;g[id]=c==6?1000:c*100;say[id]=c==6?'alles richtig':'nicht ganz: '+ans[id].v.map(i=>q.items[i]).join(', ')}
   if(q.kind=='quiz'||q.kind=='tune'||q.kind=='tf')for(const id in ans){say[id]=q.opts[ans[id].v];if(ans[id].v===q.sol)g[id]=Math.round(100-50*ans[id].ms/q.limit)*10}
   if(q.kind=='est'){rank(a=>Math.abs(a.v-q.sol));for(const id in ans)say[id]=nf(ans[id].v)+' '+q.unit}
+  if(q.kind=='skill'){rank(a=>q.game=='stop'?Math.abs(a.v-q.goal*1000):q.game=='tap'?-a.v:a.v);const sec=x=>(x/1000).toFixed(2).replace('.',',')+' s';for(const id in ans){const v=ans[id].v;say[id]=q.game=='tap'?v+' Tipps':q.game=='bar'?Math.round(v)+' Punkte daneben':sec(v)}}
   if(q.kind=='react'){rank(a=>a.v<0?null:a.v);for(const id in ans)say[id]=ans[id].v<0?'zu früh!':Math.round(ans[id].v)+' ms'}
   if(q.kind=='who'){const c={};for(const id in ans)c[ans[id].v]=(c[ans[id].v]||0)+1;const m=Math.max(0,...Object.values(c));q.sol=q.opts.filter(o=>m&&c[o.id]===m).map(o=>o.name).join(' & ');q.votes=m;for(const id in ans){say[id]='→ '+q.opts.find(o=>o.id===ans[id].v).name;if(c[ans[id].v]===m)g[id]=500}}
   for(const p of H.players){p.gain=(g[p.id]||0)*(q.x2?2:1);p.score+=p.gain;p.say=say[p.id]||'keine Antwort'}
@@ -314,12 +183,23 @@ function lobby(){
     ...(H?[el('div',{class:'row'},len),go]:[el('p',{class:'big',style:'font-size:21px;text-align:center'},'Warten auf den Start …')]));
   paint=()=>{count.textContent=S.players.length==1?'1 Person dabei':S.players.length+' Leute dabei';chips.replaceChildren(...S.players.map(p=>el('span',{},p.name)))}}
 function answer(v,ms){if(mine)return;mine={t:'ans',n:S.n,v,ms};navigator.vibrate?.(20);send(mine);if(S.phase=='ask')paint&&paint()}
+// Minispiele: done(Wert) meldet das Ergebnis, Vergleich macht der Gastgeber
+function skill(q,box,done){const my=key,live=()=>key===my&&!mine,put=(...k)=>box.replaceChildren(...k),big=t=>el('div',{class:'mid'},t),fin=(v,t)=>{if(!live())return;put(big(t));done(v)};
+  const run={
+    stop(){const t0=performance.now(),l=big('0,0');put(l,el('p',{class:'hint'},'Die Anzeige verschwindet gleich. Zähl weiter und tippe!'));const tick=()=>{if(!live())return;const s=(performance.now()-t0)/1000;l.textContent=s<2.5?s.toFixed(1).replace('.',','):'?';if(s<3)requestAnimationFrame(tick)};tick();onTap(box,e=>{e.preventDefault();const v=performance.now()-t0;if(v>400)fin(v,(v/1000).toFixed(2).replace('.',',')+' s')})},
+    tap(){let n=0;const l=big('0'),t=el('p',{class:'hint'},'7 Sekunden');put(l,t);const t0=performance.now();onTap(box,e=>{e.preventDefault();if(live()&&performance.now()-t0<7000)l.textContent=++n});const tick=()=>{if(!live())return;const r=7-(performance.now()-t0)/1000;if(r<=0)return fin(n,n+' Tipps');t.textContent='Noch '+Math.ceil(r)+' s';setTimeout(tick,60)};tick()},
+    aim(){let i=0;const t0=performance.now(),nxt=()=>{if(!live())return;if(i>=q.pts.length){const v=performance.now()-t0;return fin(v,(v/1000).toFixed(2).replace('.',',')+' s')}const [x,y]=q.pts[i],d=el('button',{class:'dot','aria-label':'Punkt',style:`left:${x}%;top:${y}%`});onTap(d,e=>{e.preventDefault();i++;nxt()});put(d,el('p',{class:'hint'},`${i} von ${q.pts.length}`))};nxt()},
+    bar(){let n=0,sum=0,hold=false,t0=performance.now();const m=el('i'),h=el('p',{class:'hint'},'Versuch 1 von 3');put(el('div',{class:'lane'},el('b'),m),h);let pos=0;const tick=()=>{if(!live())return;if(!hold){const p=(performance.now()-t0)/1000*(.75+n*.35)%2;pos=p<1?p:2-p;m.style.left=pos*100+'%'}requestAnimationFrame(tick)};tick();
+      onTap(box,e=>{e.preventDefault();if(hold||!live()||performance.now()-t0<250)return;hold=true;const d=Math.abs(pos-.5)*200;sum+=d;n++;h.textContent=d<2?'Volltreffer!':Math.round(d)+' daneben';setTimeout(()=>{if(!live())return;if(n>=3)return fin(sum,sum<1?'Perfekt!':Math.round(sum)+' daneben');hold=false;t0=performance.now();h.textContent=`Versuch ${n+1} von 3`},900)})},
+    num(){let n=1;const t0=performance.now();put(el('div',{class:'nums'},q.nums.map(x=>{const b=el('button',{},String(x));onTap(b,e=>{e.preventDefault();if(!live())return;if(x!==n){b.style.background='#e8304f';setTimeout(()=>{if(x>=n)b.style.background=''},250);return}b.style.background='#0b8f84';b.style.opacity='.35';if(n++==16){const v=performance.now()-t0;fin(v,(v/1000).toFixed(2).replace('.',',')+' s')}});return b})))}};
+  let c=3;const cd=()=>{if(!live())return;if(!c)return run[q.game]();put(big(String(c--)));setTimeout(cd,800)};cd()}
 function ask(){
   const q=S.q,bar=el('i'),state=el('p',{style:'text-align:center;font-weight:800','aria-live':'polite'}),used=()=>q.limit-(deadline-Date.now());
-  const names={quiz:'Quiz',est:'Schätzen',react:'Reaktion',who:'Wer von uns?',tune:'Melodie',tf:'Stimmt’s?',sort:'Sortieren'};
+  const names={quiz:'Quiz',est:'Schätzen',react:'Reaktion',who:'Wer von uns?',tune:'Melodie',tf:'Stimmt’s?',skill:'Geschicklichkeit',sort:'Sortieren'};
   app.append(el('div',{class:'top'},el('span',{},(q.x2?'Finale, doppelte Punkte: ':'')+(q.cat||names[q.kind])),el('span',{},`Runde ${S.n} von ${S.total}`)),el('div',{class:'bar'},bar),el('h2',{},q.t));
   let lockUI=()=>{},pad;
   if(q.kind=='tune'){const go=()=>play(q.bpm,q.notes);app.append(el('button',{onclick:go},H?'Nochmal abspielen':'Auf meinem Handy abspielen'),el('p',{},H?'Die Melodie läuft auf deinem Handy: laut stellen, Lautlos-Schalter aus.':'Die Melodie kommt vom Handy des Gastgebers.'));if(H)go()}
+  if(q.kind=='skill'){const box=el('div',{class:'arena'});app.append(box);skill(q,box,v=>answer(v,used()))}
   if(q.items){let v=[];const bs=q.items.map((o,i)=>el('button',{onclick(){v=v.includes(i)?v.filter(x=>x!==i):[...v,i];upd()}})),ok=el('button',{onclick(){answer(v,used())}},'Abschicken');const upd=()=>{bs.forEach((b,i)=>{const n=v.indexOf(i);b.textContent=(n<0?'':n+1+'. ')+q.items[i];b.style.opacity=n<0?'':'.75'});ok.disabled=v.length<4};upd();
     app.append(el('p',{},'Tippe in der richtigen Reihenfolge. Nochmal tippen nimmt zurück.'),el('div',{class:'opts'},bs),ok);lockUI=()=>[...bs,ok].forEach(b=>b.disabled=true)}
   if(q.opts){const bs=q.opts.map((o,i)=>el('button',{onclick(){answer(q.kind=='who'?o.id:i,used());this.style.outline='5px solid #1d1533'}},q.kind=='who'?o.name:o));app.append(el('div',{class:'opts'},bs));lockUI=()=>bs.forEach(b=>b.disabled=true)}
@@ -330,9 +210,9 @@ function ask(){
     const hitPad=e=>{e.preventDefault();if(mine)return;if(!goAt){early=true;answer(-1,0);pad.textContent='Zu früh!'}else{const ms=Math.max(1,performance.now()-goAt);answer(ms,ms);if(S.phase=='ask')pad.textContent=Math.round(ms)+' ms'}};
     onTap(pad,hitPad);pad.onkeydown=e=>{if((e.key==' '||e.key=='Enter')&&!e.repeat)hitPad(e)};
     setTimeout(()=>{if(key!==my||mine)return;pad.classList.add('go');pad.textContent='JETZT!';requestAnimationFrame(()=>goAt=performance.now())},start-Date.now());app.append(pad)}
-  else app.append(el('div',{class:'grow'}));
+  else if(q.kind!='skill')app.append(el('div',{class:'grow'}));
   app.append(state);const my=key;
-  const tick=()=>{if(key!==my)return;const l=Math.max(0,deadline-Date.now());bar.style.width=(q.kind=='react'?100:100*l/q.limit)+'%';if(!l&&!mine){lockUI();if(q.kind!='react')state.textContent='Zeit ist um!'}setTimeout(tick,100)};tick();
+  const tick=()=>{if(key!==my)return;const l=Math.max(0,deadline-Date.now());bar.style.width=(q.kind=='react'||q.game=='stop'?100:100*l/q.limit)+'%';if(!l&&!mine){lockUI();if(q.kind!='react')state.textContent='Zeit ist um!'}setTimeout(tick,100)};tick();
   paint=()=>{if(mine||S.got.includes(me.id)){lockUI();state.textContent=`Abgeschickt. ${S.got.length} von ${S.players.length} haben geantwortet.`}}}
 function table(withSay){return el('div',{class:'tab'},[...S.players].sort((a,b)=>b.score-a.score).map((p,i)=>el('div',{class:p.id===me.id?'me':''},el('b',{},i+1+'.'),el('span',{},p.name,withSay?el('small',{},p.say||''):null),el('em',{},withSay&&p.gain?'+'+p.gain:''),el('b',{},nf(p.score)))))}
 function show(){
@@ -356,7 +236,7 @@ function home(err){
   const join=async()=>{const x=c.value.trim().toUpperCase();if(!/^[ABC][A-Z]{4}$/.test(x)){info.textContent='Der Code hat fünf Buchstaben.';return c.focus()}if(!ready())return;code=x;
     try{await connect(x,false);clearTimeout(joinT);joinT=setTimeout(()=>{if(!S){mq&&mq.end(true);mq=null;home('Die Runde ist noch nicht offen. Gleich nochmal auf „Mitspielen“ tippen.')}},7000);awake()}catch{home('Keine Verbindung. Internet prüfen und nochmal versuchen.')}};
   const host=async()=>{if(!ready())return;for(const x of [...(hm?[hc]:[]),...[...'ABC'].map(b=>b+text(4))]){try{await connect(x,true);code=x;H={code:x,n:0,total:10,phase:'lobby',players:[],q:null,ans:{},used:store.get('used')||{},endAt:0};try{history.replaceState(null,'','#'+x)}catch{}sendJoin();awake();return}catch{}}home('Keine Verbindung. Internet prüfen und nochmal versuchen.')};
-  app.replaceChildren(el('h1',{},'Alle gegen alle'),art,el('p',{},'Quiz, Melodien raten, Schätzen, Sortieren, Reaktion und „Wer von uns?“ – jeder spielt auf seinem eigenen Handy.'),el('label',{},'Dein Name',name),
+  app.replaceChildren(el('h1',{},'Alle gegen alle'),art,el('p',{},'Quiz, Melodien, Geschicklichkeit, Schätzen, Sortieren und „Wer von uns?“ – jeder spielt auf seinem eigenen Handy.'),el('label',{},'Dein Name',name),
     el('form',{class:'card',onsubmit(e){e.preventDefault();join()}},el('label',{},'Spielcode',c),el('button',{class:hc&&!hm?'red':''},'Mitspielen')),info,el('div',{class:'grow'}),el('button',{class:hc&&!hm?'plain':'red',onclick:host},hm?'Runde '+hc+' eröffnen':'Neues Spiel eröffnen'))}
 // ---------- Start: laufendes Spiel des Gastgebers nach Neuladen fortsetzen ----------
 const old=store.get('host');
@@ -364,5 +244,5 @@ if(old&&old.H&&Date.now()-old.at<3*36e5&&location.hash.slice(1)===old.H.code){
   app.append(el('h2',{},'Spiel wird fortgesetzt …'));code=old.H.code;
   connect(code,true).then(()=>{H=old.H;push();awake()},()=>home('Keine Verbindung. Seite neu laden, um das Spiel fortzusetzen.'))}
 else home();
-}
+})();
 </script></body></html>
