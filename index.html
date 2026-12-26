@@ -2,16 +2,23 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spieleabend</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700&display=swap">
-<style>*{box-sizing:border-box}html,body{height:100%}body{margin:0;display:grid;grid-template-rows:auto repeat(4,1fr) auto;font:700 18px/1.4 Nunito,system-ui,sans-serif;color:#22203a;background:#fff3d6}
-h1,h2{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;margin:0;line-height:1}h1{font-size:46px;padding:28px 22px 20px}h2{font-size:clamp(34px,10.5vw,62px)}p{margin:10px 0 0;max-width:30em}
-a{display:grid;align-content:center;padding:16px 22px;color:inherit;text-decoration:none}a:focus-visible{outline:5px solid #22203a;outline-offset:-8px}.a{background:#ffc928}.b{background:#2368b4;color:#fff}.c{background:#ff9ec7}.d{background:#62d6ff}.s{background:#22203a;color:#fff;font-size:20px;padding:18px 22px}</style></head><body>
+<style>*{box-sizing:border-box}body{margin:0;font:700 17px/1.35 Nunito,system-ui,sans-serif;color:#22203a;background:#fff3d6}
+h1,h2,button{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;margin:0;line-height:1}h1{font-size:46px;padding:26px 22px 14px}h2{font-size:36px;font-size:clamp(34px,10vw,58px)}p{margin:8px 0 0;max-width:30em}
+a{display:block;padding:22px;color:inherit;text-decoration:none}a:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid #22203a;outline-offset:-6px}.w{color:#fff}
+.ich{display:flex;align-items:center;padding:0 22px 20px}.ich button{border:0;color:#fff;background:#22203a;border-radius:14px;min-height:48px;font-size:18px;cursor:pointer}#bild{background:none;padding:0;margin-right:14px;line-height:0;border-radius:50%}label{flex:1;min-width:0}input{display:block;width:100%;font:800 19px Nunito,sans-serif;padding:11px 13px;margin-top:3px;border:3px solid #22203a;border-radius:12px;background:#fff;color:#22203a}</style></head><body>
 <h1>Spieleabend</h1>
-<a class="a" href="alle-gegen-alle.html?v=12"><h2>Alle gegen alle</h2><p>Quiz, Wetten, Duelle, Minispiele und „Wer von uns?“ für 2 bis 16 Handys.</p></a>
-<a class="d" href="blitzbirne.html?v=12"><h2>Blitzbirne</h2><p>Quiz, Duelle und Minispiele für etwa 10 bis 12 Jahre, ab 2 Handys.</p></a>
-<a class="c" href="taktlos.html?v=12"><h2>Taktlos</h2><p>Nur Musik: Melodien, Puzzle, Rhythmus und Emoji-Songs für 2 bis 16 Handys.</p></a>
-<a class="b" href="turmzoff.html?v=12"><h2>Turmzoff</h2><p>Tower Defense, allein oder mit bis zu 8 Handys gegeneinander.</p></a>
-<a class="s" href="statistik.html">Statistik und Spieler</a>
+<div class="ich"><button id="bild" type="button" aria-label="Profilbild bauen"></button><label>Dein Name<input id="name" maxlength="14" autocomplete="off" placeholder="Name und Bild anlegen"></label></div>
+<a style="background:#ffc928" href="alle-gegen-alle.html?v=13"><h2>Alle gegen alle</h2><p>Quiz, Wetten, Duelle, Minispiele und „Wer von uns?“ für 2 bis 16 Handys.</p></a>
+<a style="background:#ff8a4c" href="zack.html?v=13"><h2>Zack!</h2><p>Karten loswerden, kontern, Zack rufen. Für 2 bis 8 Leute.</p></a>
+<a style="background:#3fc7a4" href="rausda.html?v=13"><h2>Raus da!</h2><p>Würfeln, laufen, rauswerfen. Für 2 bis 4 Leute.</p></a>
+<a style="background:#62d6ff" href="blitzbirne.html?v=13"><h2>Blitzbirne</h2><p>Quiz, Duelle und Minispiele für etwa 10 bis 12 Jahre, ab 2 Handys.</p></a>
+<a style="background:#ff9ec7" href="taktlos.html?v=13"><h2>Taktlos</h2><p>Nur Musik: Melodien, Puzzle, Rhythmus und Emoji-Songs für 2 bis 16 Handys.</p></a>
+<a class="w" style="background:#2368b4" href="turmzoff.html?v=13"><h2>Turmzoff</h2><p>Tower Defense, allein oder mit bis zu 8 Handys gegeneinander.</p></a>
+<a class="w s" style="background:#22203a;font-size:20px" href="statistik.html">Statistik und Spieler</a>
+<script src="statistik.js?v=12"></script>
 <script>
 // Raumcode (#AXXXX) und ?host an die Spiele weiterreichen
 const go=()=>{const c=location.hash.match(/^#[ABC][A-Z]{4}$/);if(c)document.querySelectorAll('a:not(.s)').forEach(a=>a.href=a.getAttribute('href').split(/[&#]/)[0]+(/[?&]host\b/.test(location.search)?'&host':'')+c[0])};go();addEventListener('hashchange',go);
+// Profil gilt für alle Spiele auf diesem Handy
+const b=document.getElementById('bild'),n=document.getElementById('name'),mal=()=>{b.innerHTML=DBS.bild(DBS.ich().av,76)};mal();n.value=DBS.ich().name||'';n.oninput=()=>DBS.ich({name:n.value.trim()});b.onclick=()=>DBS.editor(DBS.ich().av,mal);
 </script></body></html>
