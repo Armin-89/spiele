@@ -1,24 +1,48 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spieleabend</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700&display=swap">
-<style>*{box-sizing:border-box}body{margin:0;font:700 17px/1.35 Nunito,system-ui,sans-serif;color:#22203a;background:#fff3d6}
-h1,h2,button{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;margin:0;line-height:1}h1{font-size:46px;padding:26px 22px 14px}h2{font-size:36px;font-size:clamp(34px,10vw,58px)}p{margin:8px 0 0;max-width:30em}
-a{display:block;padding:22px;color:inherit;text-decoration:none}a:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid #22203a;outline-offset:-6px}.w{color:#fff}
-.ich{display:flex;align-items:center;padding:0 22px 20px}.ich button{border:0;color:#fff;background:#22203a;border-radius:14px;min-height:48px;font-size:18px;cursor:pointer}#bild{background:none;padding:0;margin-right:14px;line-height:0;border-radius:50%}label{flex:1;min-width:0}input{display:block;width:100%;font:800 19px Nunito,sans-serif;padding:11px 13px;margin-top:3px;border:3px solid #22203a;border-radius:12px;background:#fff;color:#22203a}</style></head><body>
-<h1>Spieleabend</h1>
-<div class="ich"><button id="bild" type="button" aria-label="Profilbild bauen"></button><label>Dein Name<input id="name" maxlength="14" autocomplete="off" placeholder="Name und Bild anlegen"></label></div>
-<a style="background:#ffc928" href="alle-gegen-alle.html?v=13"><h2>Alle gegen alle</h2><p>Quiz, Wetten, Duelle, Minispiele und „Wer von uns?“ für 2 bis 16 Handys.</p></a>
-<a style="background:#ff8a4c" href="zack.html?v=13"><h2>Zack!</h2><p>Karten loswerden, kontern, Zack rufen. Für 2 bis 8 Leute.</p></a>
-<a style="background:#3fc7a4" href="rausda.html?v=13"><h2>Raus da!</h2><p>Würfeln, laufen, rauswerfen. Für 2 bis 4 Leute.</p></a>
-<a style="background:#62d6ff" href="blitzbirne.html?v=13"><h2>Blitzbirne</h2><p>Quiz, Duelle und Minispiele für etwa 10 bis 12 Jahre, ab 2 Handys.</p></a>
-<a style="background:#ff9ec7" href="taktlos.html?v=13"><h2>Taktlos</h2><p>Nur Musik: Melodien, Puzzle, Rhythmus und Emoji-Songs für 2 bis 16 Handys.</p></a>
-<a class="w" style="background:#2368b4" href="turmzoff.html?v=13"><h2>Turmzoff</h2><p>Tower Defense, allein oder mit bis zu 8 Handys gegeneinander.</p></a>
-<a class="w s" style="background:#22203a;font-size:20px" href="statistik.html">Statistik und Spieler</a>
-<script src="statistik.js?v=12"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}body{margin:0;font:700 17px/1.35 Nunito,system-ui,sans-serif;color:#22203a;background:#fff3d6;-webkit-tap-highlight-color:transparent}
+h1,h2,button{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;margin:0;line-height:1}h2{font-size:36px;font-size:clamp(34px,10vw,58px)}p{margin:8px 0 0;max-width:30em}
+button{border:0;color:#fff;background:#22203a;border-radius:14px;min-height:48px;padding:8px 16px;font-size:18px;cursor:pointer}button.hell{background:#fff;color:#22203a}button.rot{background:#d42a48}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid #22203a;outline-offset:-4px}
+#wer{min-height:100%;display:flex;flex-direction:column;background:#55c4f3 linear-gradient(#55c4f3,#b9ecff 60%,#5fbf62 60%,#48a654);padding:calc(26px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom))}
+#wer h1{font-size:52px;font-size:clamp(46px,14vw,84px);text-align:center;color:#22203a}#wer>p{text-align:center;margin:8px auto 0}
+#reihe{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:18px 0}
+.sp{width:33.33%;max-width:170px;min-width:104px;background:none;color:#22203a;padding:0;margin:0 0 16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.sp span.n{background:#fff;border-radius:99px;padding:7px 13px;font-size:18px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sp:active .ganz{transform:scale(1.06)}.sp.neu i{width:76px;height:76px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin:0 0 38px}.sp.neu span.n{background:#22203a;color:#fff}#wer.wenig .sp{width:auto;min-width:142px}
+#wer form{background:#fff3d6;border-radius:20px;padding:16px;width:100%;max-width:420px;margin:0 auto}form button{width:100%;margin-top:12px}label{display:block}input{display:block;width:100%;font:800 20px Nunito,sans-serif;padding:12px 14px;margin-top:4px;border:3px solid #22203a;border-radius:12px;background:#fff;color:#22203a}
+#info{font-weight:800;color:#b3122f}#info:empty{display:none}
+.kopf{display:flex;align-items:flex-end;background:#55c4f3 linear-gradient(#8fdcff 78%,#5fbf62 78%);padding:calc(14px + env(safe-area-inset-top)) 18px 0}.kopf>div{flex:1;min-width:0;padding:0 0 14px 12px;align-self:center}.kopf h1{font-size:34px;font-size:clamp(30px,9vw,48px);overflow-wrap:anywhere;margin-bottom:12px}.kopf button{font-size:16px;min-height:44px;padding:6px 12px;margin:0 6px 7px 0}
+#spiele>a{display:block;padding:22px;color:inherit;text-decoration:none}#spiele>a.w{color:#fff}.klein{background:none;color:#22203a;font:800 16px Nunito,sans-serif;text-decoration:underline;padding:14px 22px}</style></head><body>
+<main id="wer" hidden><h1>Wer spielt?</h1><p id="sub"></p><div id="reihe"></div>
+<form id="neu" hidden><label>Wie heißt du?<input id="name" maxlength="14" autocomplete="off" placeholder="Spitzname"></label><p id="info" role="alert"></p><button class="rot">Figur bauen</button><button type="button" class="hell" id="doch">Zurück</button></form></main>
+<main id="spiele" hidden><div class="kopf"><span id="ich"></span><div><h1 id="hallo"></h1><button id="bild" type="button">Figur ändern</button><button id="wechsel" type="button" class="hell">Spieler wechseln</button></div></div>
+<a style="background:#ffc928" href="alle-gegen-alle.html?v=14"><h2>Alle gegen alle</h2><p>Quiz, Wetten, Duelle, Minispiele und „Wer von uns?“ für 2 bis 16 Handys.</p></a>
+<a style="background:#ff8a4c" href="zack.html?v=14"><h2>Zack!</h2><p>Karten loswerden, kontern, Zack rufen. Normal oder extrem mit Kartenkanone, für 2 bis 8 Leute.</p></a>
+<a style="background:#3fc7a4" href="rausda.html?v=14"><h2>Raus da!</h2><p>Deine Figur läuft übers Brett und wirft die anderen raus. Für 2 bis 4 Leute.</p></a>
+<a style="background:#62d6ff" href="blitzbirne.html?v=14"><h2>Blitzbirne</h2><p>Quiz, Duelle und Minispiele für etwa 10 bis 12 Jahre, ab 2 Handys.</p></a>
+<a style="background:#ff9ec7" href="taktlos.html?v=14"><h2>Taktlos</h2><p>Nur Musik: Melodien, Puzzle, Rhythmus und Emoji-Songs für 2 bis 16 Handys.</p></a>
+<a class="w" style="background:#2368b4" href="turmzoff.html?v=14"><h2>Turmzoff</h2><p>Tower Defense, allein oder mit bis zu 8 Handys gegeneinander.</p></a>
+<a class="w s" style="background:#22203a;font-size:20px" href="statistik.html?v=14">Statistik und Spieler</a>
+<button id="weg" type="button" class="klein">Diese Figur von der Startseite nehmen</button></main>
+<script src="figur.js?v=14"></script>
+<script src="spieler.js?v=14"></script>
 <script>
-// Raumcode (#AXXXX) und ?host an die Spiele weiterreichen
-const go=()=>{const c=location.hash.match(/^#[ABC][A-Z]{4}$/);if(c)document.querySelectorAll('a:not(.s)').forEach(a=>a.href=a.getAttribute('href').split(/[&#]/)[0]+(/[?&]host\b/.test(location.search)?'&host':'')+c[0])};go();addEventListener('hashchange',go);
-// Profil gilt für alle Spiele auf diesem Handy
-const b=document.getElementById('bild'),n=document.getElementById('name'),mal=()=>{b.innerHTML=DBS.bild(DBS.ich().av,76)};mal();n.value=DBS.ich().name||'';n.oninput=()=>DBS.ich({name:n.value.trim()});b.onclick=()=>DBS.editor(DBS.ich().av,mal);
+// Automatisch für alte Handys übersetzt. Lesbare Fassung: Ordner quelle
+(function(){var $=function $2(i){return document.getElementById(i)},leer=function leer2(e){while(e.firstChild)e.removeChild(e.firstChild)},klein=function klein2(s){return String(s||"").trim().toLowerCase()};var go=function go2(){var c=location.hash.match(/^#[ABC][A-Z]{4}$/);if(c)[].forEach.call(document.
+querySelectorAll("#spiele>a:not(.s)"),function(a){a.href=a.getAttribute("href").split(/[&#]/)[0]+(/[?&]host\b/.test(location.search)?"&host":"")+c[0]})};go();addEventListener("hashchange",go);var KEY="spiele-figuren";var F;try{F=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!F||!Array.isArray(F.
+liste))F={liste:[],aus:[]};var merk=function merk2(){try{localStorage.setItem(KEY,JSON.stringify(F))}catch(e){}},finde=function finde2(n){return F.liste.filter(function(x){return klein(x.n)==klein(n)})[0]};var setze=function setze2(n,a){var x=finde(n);if(x)x.a=a;else F.liste.push({n:n,a:a});F.aus=F.
+aus.filter(function(y){return y!=klein(n)});merk();var k=DBS.finde(n);if(k)DBS.setzeBild(k.id,a)};var ich=DBS.ich();if(ich.name&&!finde(ich.name)&&F.aus.indexOf(klein(ich.name))<0)setze(ich.name,FIG.besser(ich.av));var alle=function alle2(){var l=F.liste.slice();DBS.bekannt(24).forEach(function(k){if(!l.
+some(function(x){return klein(x.n)==klein(k.name)})&&F.aus.indexOf(klein(k.name))<0)l.push({n:k.name,a:k.av?FIG.besser(k.av):FIG.zufall(k.id)})});return l};var merke=function merke2(v){try{sessionStorage.setItem("spiele-da",v)}catch(e){}},war=function war2(){try{return sessionStorage.getItem("spiele\
+-da")=="1"}catch(e){return false}};function zeigWer(neu){$("spiele").hidden=true;$("wer").hidden=false;var l=alle(),r=$("reihe");leer(r);if(!l.length)neu=true;$("neu").hidden=!neu;r.hidden=!!neu&&!!l.length;$("doch").hidden=!l.length;$("info").textContent="";$("wer").className=l.length<3?"wenig":"";
+$("sub").textContent=l.length&&!neu?"Tippe auf deine Figur.":"Bau dir eine Figur. Sie spielt dann überall mit.";var px=l.length<3?230:l.length<6?178:150;if(neu&&!l.length)["F-3-1-1-3-3-3-0-4-1-1-0-0-1-1-0-0-0-0-2-5-9-0-10-0-0-0-0-1-2","F-2-2-0-2-10-6-5-3-1-1-1-1-2-0-0-1-0-0-0-6-2-1-10-0-4-0-0-3-1"].
+forEach(function(c){return r.appendChild(FIG.lebendig(c,200))});if(!neu){l.forEach(function(x){var b2=document.createElement("button"),n=document.createElement("span");b2.type="button";b2.className="sp";n.className="n";n.textContent=x.n;b2.appendChild(FIG.lebendig(x.a,px));b2.appendChild(n);b2.onclick=
+function(){return waehle(x)};r.appendChild(b2)});var b=document.createElement("button");b.type="button";b.className="sp neu";b.innerHTML='<i><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="M19 4v30M4 19h30" stroke="#22203a" stroke-width="7" stroke-linecap="round"/></svg><\
+/i><span class="n">Neue Figur</span>';b.onclick=function(){$("name").value="";zeigWer(true);$("name").focus()};r.appendChild(b)}scrollTo(0,0)}function waehle(x){setze(x.n,x.a);DBS.ich({name:x.n,av:x.a});zeigSpiele();try{history.pushState({s:1},"",location.href)}catch(e){}}function zeigSpiele(){var i=DBS.
+ich();merke("1");$("wer").hidden=true;$("spiele").hidden=false;leer($("reihe"));$("hallo").textContent=i.name;leer($("ich"));$("ich").appendChild(FIG.lebendig(i.av,170));scrollTo(0,0)}var anfang=function anfang2(){merke("0");zeigWer()};$("neu").onsubmit=function(e){e.preventDefault();var n=$("name").
+value.trim().slice(0,14);if(!n){$("info").textContent="Erst einen Namen eintippen.";return $("name").focus()}if(alle().some(function(x){return klein(x.n)==klein(n)})){$("info").textContent=n+" gibt es schon. Tippe auf „Zurück“ und wähle die Figur aus.";return}$("name").blur();FIG.editor(null,function(a){
+return waehle({n:n,a:a})})};$("doch").onclick=function(){return zeigWer()};$("wechsel").onclick=anfang;$("bild").onclick=function(){var i=DBS.ich();FIG.editor(i.av,function(a){setze(i.name,a);DBS.ich({av:a});zeigSpiele()})};var an=0;$("weg").onclick=function(){var b=$("weg");if(!an){an=1;b.textContent=
+"Wirklich? Nochmal tippen. Die Statistik bleibt.";setTimeout(function(){an=0;b.textContent="Diese Figur von der Startseite nehmen"},4e3);return}var n=DBS.ich().name;F.liste=F.liste.filter(function(x){return klein(x.n)!=klein(n)});if(F.aus.indexOf(klein(n))<0)F.aus.push(klein(n));merk();DBS.ich({name:"",
+av:""});anfang()};addEventListener("popstate",function(){if($("wer").hidden)anfang()});addEventListener("pageshow",function(e){if(e.persisted&&war())zeigSpiele()});war()&&DBS.ich().name?zeigSpiele():zeigWer()})();
+
 </script></body></html>
