@@ -41,7 +41,7 @@ label{display:grid;grid-gap:5px;gap:5px}
 .arena{position:relative;flex:1;min-height:340px;background:#1d1533;color:#fff;border-radius:20px;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.mid{position:absolute;left:0;right:0;top:36%;text-align:center;font:400 64px/1 "Lilita One",sans-serif;pointer-events:none}.hint{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;pointer-events:none}.dot{position:absolute;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:#ffc928;box-shadow:none}.dot:active{transform:none}
 .lane{position:absolute;left:18px;right:18px;top:40%;height:70px;background:#3a3158;border-radius:12px;pointer-events:none}.lane b{position:absolute;left:50%;top:-10px;bottom:-10px;width:8px;margin-left:-4px;background:#ffc928;border-radius:4px}.lane i{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff;border-radius:3px}
 .nums{position:absolute;left:10px;right:10px;top:10px;bottom:10px;display:flex;flex-wrap:wrap}.nums button{width:calc(25% - 8px);height:calc(25% - 8px);min-height:0;margin:4px;padding:0;font-size:27px;background:#4a3f70;box-shadow:none}.nums button:active{transform:none}
-.pic{font-size:76px;line-height:1.2;text-align:center;letter-spacing:.05em}.staff{background:#fff;border-radius:16px;padding:8px}.staff svg{display:block;width:100%;max-height:210px;stroke:#1d1533;stroke-width:1.8;stroke-linecap:round}.puz{display:block}.prow{display:flex;margin-bottom:10px}.prow .ear{flex:none;width:98px;margin-right:10px;background:var(--red)}.prow button+button{flex:1;text-align:left;background:var(--blue)}
+.pic{font-size:76px;line-height:1.2;text-align:center;letter-spacing:.05em}.staff{background:#fff;border-radius:16px;padding:8px}.staff svg{display:block;width:100%;max-height:210px;stroke:#1d1533;stroke-width:1.8;stroke-linecap:round}.puz{display:block}.prow{display:flex;margin-bottom:10px}.prow .ear{flex:none;width:98px;margin-right:10px;background:var(--red)}.prow .now{outline:6px solid #1d1533;transform:scale(1.02)}.prow button:last-child{flex:1;text-align:left;background:var(--blue)}
 .drum{position:absolute;left:50%;top:44%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:#4a3f70;border:12px solid #ff9ec7;pointer-events:none}.drum.hit{background:#ff9ec7}.pad4{position:absolute;width:calc(50% - 15px);height:calc(50% - 32px);padding:0;box-shadow:none;opacity:.55}.pad4:active{transform:none}.pad4.lit{opacity:1;outline:5px solid #fff}.p0{left:10px;top:10px;background:#e8304f}.p1{right:10px;top:10px;background:#2f6bff}.p2{left:10px;bottom:48px;background:#0ba899}.p3{right:10px;bottom:48px;background:#ffb01f}
 .nogap #app>*+*{margin-top:14px}.nogap .chips>*{margin:0 6px 6px 0}.nogap .row>*+*,.nogap .foes>*+*{margin-left:8px}
 </style></head><body>
@@ -62,8 +62,8 @@ var said;window.addEventListener('error',function(e){if(said||!e.message)return;
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@2.18.8/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="fragen.js?v=6"></script>
-<script src="musik.js?v=6"></script>
+<script src="fragen.js?v=8"></script>
+<script src="musik.js?v=8"></script>
 <script>
 (function(){
 const PLAN=['quiz','tune','emo','skill','ear','mpuz','tf','quiz','rev','staff','skill','who','sort','emo','est','tune','quiz','ear'];
@@ -80,7 +80,7 @@ const text=(n,a='BCDFGHJKLMNPQRSTVWXZ')=>Array.from({length:n},()=>a[rnd(a.lengt
 const nf=n=>Number(n).toLocaleString('de-DE',{useGrouping:Math.abs(n)>=10000});
 const msg=(t)=>{net.hidden=!t;net.textContent=t||''};
 const me=store.get('me')||{id:text(10),name:(()=>{try{return JSON.parse(localStorage.getItem('aga-me')).name||''}catch{return ''}})()};store.set('me',me);
-let H=null,S=null,mq=null,code='',key='',deadline=0,mine=null,early=false,goAt=0,paint=null,joinT=0,hostT=0,busy=false;
+let hearNow=()=>{};let H=null,S=null,mq=null,code='',key='',deadline=0,mine=null,early=false,goAt=0,paint=null,joinT=0,hostT=0,busy=false;
 const top_=x=>`taktlos-7k/${code}/${x}`;
 // ---------- Verbindung ----------
 function connect(c,host){return new Promise((ok,no)=>{
@@ -104,7 +104,9 @@ let lock=null;async function awake(){try{if(S&&navigator.wakeLock)lock=await nav
 let ac=null,voices=[];const unlock=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext);if(ac.state!='running')ac.resume()}catch{}};
 addEventListener('pointerdown',unlock,true);addEventListener('touchend',unlock,true);
 const hush=()=>{voices.forEach(o=>{try{o.stop()}catch{}});voices=[]};
-function play(bpm,notes){hush();unlock();if(!ac)return;let t=ac.currentTime+.12;for(const n of String(notes).split(' ').slice(0,60)){const [ps,l]=n.split(':'),d=(Number(l)||1)*60/bpm;for(const p of ps.split('+').slice(0,4)){const f=p[0]=='m'?Number(p.slice(1)):NaN,m=p=='x'?['x']:f?['m']:p.match(/^([A-G])(#?)(\d)$/),vol=ps.includes('+')?.2:.5;
+// Leise Runde: nur das Handy des Gastgebers macht Ton
+const may=()=>!!H||!!(S&&S.loud);
+function play(bpm,notes){if(!may())return;hush();unlock();if(!ac)return;let t=ac.currentTime+.12;for(const n of String(notes).split(' ').slice(0,60)){const [ps,l]=n.split(':'),d=(Number(l)||1)*60/bpm;for(const p of ps.split('+').slice(0,4)){const f=p[0]=='m'?Number(p.slice(1)):NaN,m=p=='x'?['x']:f?['m']:p.match(/^([A-G])(#?)(\d)$/),vol=ps.includes('+')?.2:.5;
   if(m){const k=p=='x'?84:f||{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0)+12*(+m[3]+1),o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=440*2**((k-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);if(p=='x')g.gain.linearRampToValueAtTime(0,t+.06);else{g.gain.exponentialRampToValueAtTime(vol/4,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d*.95)}o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+(p=='x'?.08:d));voices.push(o)}}t+=d}}
 const send=d=>{d.id=me.id;H?hear(d):mq&&mq.publish(top_('c'),JSON.stringify(d),{qos:1})};
 const sendJoin=()=>send({t:'join',name:me.name});
@@ -132,7 +134,7 @@ function pickQuiz(){const u=H.used.quiz||(H.used.quiz=[]);if(u.length>=M.QUIZ.le
 function next(){
   if(H.n>=H.total){H.phase='end';return push()}
   let kind=PLAN[H.n%PLAN.length];if(kind=='who'&&H.players.length<3)kind='est';
-  H.n++;H.phase='ask';H.ans={};let q;
+  H.n++;H.hear=null;H.phase='ask';H.ans={};let q;
   if(kind=='quiz'){const [t,...o]=pickQuiz(),m=mix(o);q={cat:H.cat,t,opts:m,sol:m.indexOf(o[0]),limit:20000}}
   if(kind=='est'){const [t,sol,unit]=pick(kind,M.EST);q={t,sol,unit,limit:40000}}
   if(kind=='skill'){const [game,t]=pick(kind,M.SKILL);q={game,t};
@@ -169,7 +171,7 @@ function reveal(){
   push()}
 function push(){
   const q=H.q&&{...H.q};if(q&&H.phase=='ask'){delete q.sol;delete q.note;delete q.order;delete q.fwd}
-  const s={v:1,code:H.code,n:H.n,total:H.total,phase:H.phase,q,left:Math.max(0,H.endAt-Date.now()),got:Object.keys(H.ans),players:H.players};
+  const s={loud:!!H.loud,hear:H.hear||null,v:1,code:H.code,n:H.n,total:H.total,phase:H.phase,q,left:Math.max(0,H.endAt-Date.now()),got:Object.keys(H.ans),players:H.players};
   store.set('host',{at:Date.now(),H});
   if(mq)mq.publish(top_('s'),JSON.stringify(s),{retain:true,qos:1});
   take(JSON.parse(JSON.stringify(s)))}
@@ -187,13 +189,14 @@ function lobby(){
   const chips=el('div',{class:'chips'}),qr=el('div',{id:'qr'}),go=el('button',{class:'red',onclick:next},'Spiel starten'),count=el('p');
   if(H&&link()&&window.qrcode)try{const q=qrcode(0,'M');q.addData(link());q.make();qr.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch{}
   const len=[[5,'Kurz'],[10,'Normal'],[20,'Lang'],[30,'XXL']].map(([n,t])=>el('button',{class:H&&H.total==n?'':'plain',onclick(){H.total=n;len.forEach(b=>b.className=b===this?'':'plain');push()}},t));
+  const snd=[[false,'Nur mein Handy'],[true,'Alle Handys']].map(([v,t])=>el('button',{class:H&&!!H.loud==v?'':'plain',onclick(){H.loud=v;snd.forEach(b=>b.className=b===this?'':'plain');push()}},t));
   // Rundenzahl gehört zum Schlüssel, daher zeichnet push() die Lobby neu
   app.append(el('h2',{},H?'Lass die anderen rein':'Du bist dabei!'),
     el('div',{class:'card'},el('div',{class:'code'},code),H?qr:null,
       H?el('p',{style:'text-align:center'},link()?'QR-Code scannen oder Seite öffnen und Code eintippen.':'Zum gemeinsamen Spielen muss die Seite erst online liegen. Alleine testen geht schon.'):null,
       H&&link()?el('button',{class:'plain',onclick(){const b=this,u=link();if(navigator.share)navigator.share({title:'Taktlos',url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>b.textContent='Kopiert!',()=>b.textContent=u);else b.textContent=u}},'Link teilen'):null),
     count,chips,el('div',{class:'grow'}),
-    ...(H?[el('div',{class:'row'},len),go]:[el('p',{class:'big',style:'font-size:21px;text-align:center'},'Warten auf den Start …')]));
+    ...(H?[el('p',{},'Woher kommt der Ton?'),el('div',{class:'row'},snd),el('div',{class:'row'},len),go]:[el('p',{class:'big',style:'font-size:21px;text-align:center'},'Warten auf den Start …')]));
   paint=()=>{count.textContent=S.players.length==1?'1 Person dabei':S.players.length+' Leute dabei';chips.replaceChildren(...S.players.map(p=>el('span',{},p.name)))}}
 function answer(v,ms){if(mine)return;mine={t:'ans',n:S.n,v,ms};navigator.vibrate?.(20);send(mine);if(S.phase=='ask')paint&&paint()}
 // Minispiele: done(Wert) meldet das Ergebnis, Vergleich macht der Gastgeber
@@ -209,9 +212,9 @@ function skill(q,box,done){const my=key,live=()=>key===my&&!mine,put=(...k)=>box
       const show=off=>at.forEach(x=>{setTimeout(()=>{if(live())c.classList.add('hit')},off+x*B);setTimeout(()=>c.classList.remove('hit'),off+x*B+110)}),len=q.pat.reduce((x,y)=>x+y,0),p=q.pat.map(x=>'x:'+x).join(' ');
       play(q.bpm,p+' -:1 '+p);show(120);show(120+(len+1)*B);
       setTimeout(()=>{if(!live())return;on=true;h.textContent='Jetzt du! '+at.length+' Schläge';setTimeout(()=>{if(live())fin(999,'Zeit um!')},9000)},120+(2*len+.8)*B);
-      onTap(box,e=>{e.preventDefault();if(!on||!live())return;taps.push(performance.now());play(60,'x:.1');c.classList.add('hit');setTimeout(()=>c.classList.remove('hit'),80);if(taps.length==at.length){const v=Math.min(899,avg(taps.slice(1).map((x,i)=>Math.abs(x-taps[i]-(at[i+1]-at[i])*B))));on=false;fin(v,res(v))}})},
+      onTap(box,e=>{e.preventDefault();if(!on||!live())return;taps.push(performance.now());if(S.loud)play(60,'x:.1');c.classList.add('hit');setTimeout(()=>c.classList.remove('hit'),80);if(taps.length==at.length){const v=Math.min(899,avg(taps.slice(1).map((x,i)=>Math.abs(x-taps[i]-(at[i+1]-at[i])*B))));on=false;fin(v,res(v))}})},
     sim(){const N=['C4','E4','G4','C5'],h=el('p',{class:'hint'}),P=N.map((n,i)=>el('button',{class:'pad4 p'+i,'aria-label':'Ton '+(i+1)}));put(...P,h);let len=3,pos=0,on=false,best=0;
-      const lit=(i,ms)=>{play(60,N[i]+':'+ms/1000);P[i].classList.add('lit');setTimeout(()=>P[i].classList.remove('lit'),ms*.75)};
+      const lit=(i,ms)=>{if(S.loud)play(60,N[i]+':'+ms/1000);P[i].classList.add('lit');setTimeout(()=>P[i].classList.remove('lit'),ms*.75)};
       const demo=()=>{if(!live())return;on=false;pos=0;h.textContent='Merken: '+len+' Töne';for(let i=0;i<len;i++)setTimeout(()=>{if(live())lit(q.seq[i],380)},500+i*430);setTimeout(()=>{if(live()){on=true;h.textContent='Nachspielen!'}},500+len*430)};
       P.forEach((b,i)=>onTap(b,e=>{e.preventDefault();if(!on||!live())return;lit(i,300);if(q.seq[pos]!==i)return fin(best,best?best+' Töne!':'Daneben!');if(++pos==len){best=len;on=false;if(len==10)return fin(best,'Alle 10!');len++;h.textContent='Richtig!';setTimeout(demo,600)}}));
       setTimeout(()=>{if(live())fin(best,best+' Töne!')},59000);demo()}};
@@ -221,13 +224,18 @@ function ask(){
   const names={quiz:'Quiz',est:'Schätzen',react:'Reaktion',who:'Wer von uns?',emo:'Emoji-Song',ear:'Hörtest',rev:'Rückwärts',staff:'Noten lesen',mpuz:'Melodie-Puzzle',tune:'Melodie',tf:'Stimmt’s?',skill:'Taktgefühl',sort:'Sortieren'};
   app.append(el('div',{class:'top'},el('span',{},(q.x2?'Finale, doppelte Punkte: ':'')+(q.cat||names[q.kind])),el('span',{},`Runde ${S.n} von ${S.total}`)),el('div',{class:'bar'},bar),el('h2',{},q.t));
   let lockUI=()=>{},pad;
-  if(q.notes){const go=()=>play(q.bpm,q.notes);app.append(el('button',{onclick:go},H?'Nochmal abspielen':'Auf meinem Handy abspielen'),el('p',{},H?'Der Ton kommt aus deinem Handy: laut stellen, Lautlos-Schalter aus.':'Der Ton kommt vom Handy des Gastgebers.'));if(H)go()}
+  if(q.notes){const go=()=>play(q.bpm,q.notes);app.append(may()?el('button',{onclick:go},H?'Nochmal abspielen':'Auf meinem Handy abspielen'):'',el('p',{},H?'Der Ton kommt aus deinem Handy: laut stellen, Lautlos-Schalter aus.':'Der Ton kommt vom Handy des Gastgebers.'));if(H)go()}
   if(q.kind=='skill'){const box=el('div',{class:'arena'});app.append(box);skill(q,box,v=>answer(v,used()))}
   if(q.pic)app.append(el('div',{class:'pic'},q.pic));
   if(q.staff!=null){const w=el('div',{class:'staff'}),y=n=>92-n*6;w.innerHTML='<svg viewBox="0 0 240 124" role="img" aria-label="Note im Violinschlüssel">'+[2,4,6,8,10].map(n=>`<path d="M10 ${y(n)}h220"/>`).join('')+'<path d="M44 74c-9 1-14-5-13-11 1-7 11-9 17-4 8 7 3 23-10 22-14-1-19-16-11-27 7-10 19-17 19-32 0-8-3-13-6-13-5 0-8 9-7 20l8 58c1 8-4 12-10 11-5-1-7-6-4-9" fill="none" stroke-width="3.4"/>'+(q.staff==0?`<path d="M136 ${y(0)}h36"/>`:'')+`<ellipse cx="154" cy="${y(q.staff)}" rx="9.5" ry="6.6" transform="rotate(-18 154 ${y(q.staff)})"/>`+(q.staff<6?`<path d="M162 ${y(q.staff)-2}v-36" stroke-width="2.6"/>`:`<path d="M146 ${y(q.staff)+2}v36" stroke-width="2.6"/>`)+'</svg>';app.append(w)}
-  if(q.kind=='mpuz'){let v=[];const bs=q.items.map((o,i)=>el('button',{onclick(){v=v.includes(i)?v.filter(x=>x!==i):[...v,i];upd()}})),ps=q.items.map((o,i)=>el('button',{class:'ear','aria-label':'Teil '+'ABCD'[i]+' anhören',onclick:()=>play(q.bpm,o)},'Hören')),all=el('button',{class:'plain',onclick:()=>play(q.bpm,v.map(i=>q.items[i]).join(' '))},'Meine Reihenfolge anhören'),ok=el('button',{onclick(){hush();answer(v,used())}},'Abschicken');
+  if(q.kind=='mpuz'){let v=[];const bs=q.items.map((o,i)=>el('button',{onclick(){v=v.includes(i)?v.filter(x=>x!==i):[...v,i];upd()}})),ps=q.items.map((o,i)=>el('button',{class:'ear','aria-label':'Teil '+'ABCD'[i]+' anhören',onclick:()=>{if(S.loud)play(q.bpm,o);else{H.hear={i,k:text(5)};push()}}},'Hören')),all=el('button',{class:'plain',onclick:()=>play(q.bpm,v.map(i=>q.items[i]).join(' '))},'Meine Reihenfolge anhören'),ok=el('button',{onclick(){hush();answer(v,used())}},'Abschicken');
     const upd=()=>{bs.forEach((b,i)=>{const n=v.indexOf(i);b.textContent='Teil '+'ABCD'[i]+(n<0?'':' ist Nr. '+(n+1));b.style.opacity=n<0?'':'.75'});all.disabled=!v.length;ok.disabled=v.length<4};upd();
-    app.append(el('p',{},'Hör dir die Teile an und tippe sie dann in der richtigen Reihenfolge an.'),el('div',{class:'puz'},bs.map((b,i)=>el('div',{class:'prow'},ps[i],b))),all,ok);lockUI=()=>[...bs,ok].forEach(b=>b.disabled=true)}
+    // Leise Runde: Gastgeber-Handy spielt, auf allen Handys leuchtet der passende Teil
+    const my=key,ms=o=>o.split(' ').reduce((x,n)=>x+(Number(n.split(':')[1])||1),0)*60000/q.bpm;let run=0;
+    const glow=l=>{const me=++run;let t=150;if(H)play(q.bpm,l.map(i=>q.items[i]).join(' -:'+(900*q.bpm/60000).toFixed(3)+' '));bs.forEach(b=>b.classList.remove('now'));l.forEach(i=>{const d=ms(q.items[i]);setTimeout(()=>{if(key===my&&run===me)bs[i].classList.add('now')},t);setTimeout(()=>{if(run===me)bs[i].classList.remove('now')},t+d);t+=d+900})};
+    let heard='';hearNow=()=>{const h=S.hear;if(!S.loud&&h&&h.k!==heard){heard=h.k;glow(h.i=='all'?[0,1,2,3]:[h.i])}};if(S.hear)heard=S.hear.k;if(!S.loud)setTimeout(()=>{if(key===my&&!heard)glow([0,1,2,3])},500);
+    const again=H&&!S.loud?el('button',{class:'plain',onclick(){H.hear={i:'all',k:text(5)};push()}},'Alle Teile nochmal'):null;
+    app.append(el('p',{},S.loud?'Hör dir die Teile an und tippe sie dann in der richtigen Reihenfolge an.':'Der Teil, der gerade läuft, leuchtet auf. Tippe die Teile dann in der richtigen Reihenfolge an.'),el('div',{class:'puz'},bs.map((b,i)=>el('div',{class:'prow'},may()?ps[i]:null,b))),S.loud?all:again||'',ok);lockUI=()=>[...bs,ok].forEach(b=>b.disabled=true)}
   else if(q.items){let v=[];const bs=q.items.map((o,i)=>el('button',{onclick(){v=v.includes(i)?v.filter(x=>x!==i):[...v,i];upd()}})),ok=el('button',{onclick(){answer(v,used())}},'Abschicken');const upd=()=>{bs.forEach((b,i)=>{const n=v.indexOf(i);b.textContent=(n<0?'':n+1+'. ')+q.items[i];b.style.opacity=n<0?'':'.75'});ok.disabled=v.length<4};upd();
     app.append(el('p',{},'Tippe in der richtigen Reihenfolge. Nochmal tippen nimmt zurück.'),el('div',{class:'opts'},bs),ok);lockUI=()=>[...bs,ok].forEach(b=>b.disabled=true)}
   if(q.opts){const bs=q.opts.map((o,i)=>el('button',{onclick(){answer(q.kind=='who'?o.id:i,used());this.style.outline='5px solid #1d1533'}},q.kind=='who'?o.name:o));app.append(el('div',{class:'opts'},bs));lockUI=()=>bs.forEach(b=>b.disabled=true)}
@@ -240,14 +248,15 @@ function ask(){
     setTimeout(()=>{if(key!==my||mine)return;pad.classList.add('go');pad.textContent='JETZT!';requestAnimationFrame(()=>goAt=performance.now())},start-Date.now());app.append(pad)}
   else if(q.kind!='skill')app.append(el('div',{class:'grow'}));
   app.append(state);const my=key;
+  if(q.kind!='mpuz')hearNow=()=>{};
   const tick=()=>{if(key!==my)return;const l=Math.max(0,deadline-Date.now());bar.style.width=(q.kind=='react'||q.kind=='skill'?100:100*l/q.limit)+'%';if(!l&&!mine){lockUI();if(q.kind!='react')state.textContent='Zeit ist um!'}setTimeout(tick,100)};tick();
-  paint=()=>{if(mine||S.got.includes(me.id)){lockUI();state.textContent=`Abgeschickt. ${S.got.length} von ${S.players.length} haben geantwortet.`}}}
+  paint=()=>{hearNow();if(mine||S.got.includes(me.id)){lockUI();state.textContent=`Abgeschickt. ${S.got.length} von ${S.players.length} haben geantwortet.`}}}
 function table(withSay){return el('div',{class:'tab'},[...S.players].sort((a,b)=>b.score-a.score).map((p,i)=>el('div',{class:p.id===me.id?'me':''},el('b',{},i+1+'.'),el('span',{},p.name,withSay?el('small',{},p.say||''):null),el('em',{},withSay&&p.gain?'+'+p.gain:''),el('b',{},nf(p.score)))))}
 function show(){
   const q=S.q,p=S.players.find(x=>x.id===me.id),sol=q.kind=='sort'?q.order.join(' → '):PICK.includes(q.kind)?q.opts[q.sol]:q.kind=='mpuz'?q.order.map(x=>'ABCD'[q.items.indexOf(x)]).join(' → '):q.kind=='est'?`${q.unit?nf(q.sol):q.sol} ${q.unit}`:q.kind=='who'?(q.sol||'Keiner hat abgestimmt'):null;
   app.append(el('div',{class:'top'},el('span',{},p?(p.gain?`+${p.gain} Punkte für dich`:'Diesmal keine Punkte'):''),el('span',{},`Runde ${S.n} von ${S.total}`)),el('h2',{},q.kind=='react'?'Wer war am schnellsten?':q.t));
   if(sol!=null)app.append(el('div',{class:'sol'},el('div',{class:'big'},sol),q.note?el('p',{},q.note):null));
-  if(q.fwd||q.notes)app.append(el('button',{class:'plain',onclick:()=>play(q.bpm,q.fwd||q.notes)},q.kind=='rev'?'Vorwärts anhören':'Nochmal anhören'));
+  if((q.fwd||q.notes)&&may())app.append(el('button',{class:'plain',onclick:()=>play(q.bpm,q.fwd||q.notes)},q.kind=='rev'?'Vorwärts anhören':'Nochmal anhören'));
   const holder=el('div');app.append(holder,el('div',{class:'grow'}),H?el('button',{class:'red',onclick:next},S.n>=S.total?'Zur Siegerehrung':'Nächste Runde'):hostWait());
   paint=()=>holder.replaceChildren(table(true))}
 function end(){
