@@ -87,7 +87,7 @@ const free=(G,x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS&&!ROAD.has(x+','+y)&&!G.tw.some(t
 function build(G,k,x,y){const c=TOWER[k].cost;if(G.over||G.gold<c||!free(G,x,y))return false;G.gold-=c;G.tw.push({k,x,y,l:1,cd:0,a:-1.57,paid:c,shot:-9});return true}
 function upgrade(G,t){const c=upCost(t);if(G.over||t.l>=5||G.gold<c)return false;G.gold-=c;t.paid+=c;t.l++;return true}
 // ==/SIM==
-{
+(function(){
 const BROKER={A:'wss://broker.emqx.io:8084/mqtt',B:'wss://broker.hivemq.com:8884/mqtt',C:'wss://test.mosquitto.org:8081/mqtt'};
 const app=document.getElementById('app'),net=document.getElementById('net');
 const el=(t,p={},...k)=>{const e=document.createElement(t);for(const x in p)x=='class'?e.className=p[x]:x=='style'?e.setAttribute(x,p[x]):x in e?e[x]=p[x]:e.setAttribute(x,p[x]);e.append(...k.flat().filter(x=>x!=null));return e};
@@ -197,5 +197,5 @@ function draw(){const g=cx,t=G.t;g.save();g.setTransform(1,0,0,1,0,0);g.drawImag
   if(t-(G.hurt??-9)<.3){g.fillStyle='rgba(217,58,43,.35)';g.fillRect(0,0,COLS,ROWS)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();if(mq&&!mq.connected)try{mq.reconnect()}catch{}if(G)try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}}});
 home();
-}
+})();
 </script></body></html>
