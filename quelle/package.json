@@ -1,0 +1,11 @@
+{
+  "name": "spieleabend-quelle",
+  "private": true,
+  "scripts": { "bau": "node bau.js" },
+  "devDependencies": {
+    "@babel/core": "8.1.9",
+    "@babel/preset-env": "8.1.5",
+    "acorn": "8.19.2",
+    "esbuild": "0.24.2"
+  }
+}
