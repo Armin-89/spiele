@@ -21,6 +21,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid #2220
 <div class="kacheln">
 <a class="k" style="background:#ffc928" href="alle-gegen-alle.html?v=15"><span class="b" data-b="aga" aria-hidden="true"></span><h2>Alle gegen alle</h2><p>Quizshow für 2–16</p></a>
 <a class="k" style="background:#ff8a4c" href="zack.html?v=23"><span class="b" data-b="zk" aria-hidden="true"></span><h2>Zack!</h2><p>Karten für 2–8</p></a>
+<a class="k" style="background:#a996ff" href="krakel.html?v=1"><span class="b" data-c="kk" aria-hidden="true"></span><h2>Krickel&shy;krakel</h2><p>Malspiel für 2–12</p></a>
 <a class="k" style="background:#3fc7a4" href="rausda.html?v=17"><span class="b" data-b="rd" aria-hidden="true"></span><h2>Raus da!</h2><p>Brettspiel für 2–4</p></a>
 <a class="k" style="background:#8fd45f" href="turmzoff.html?v=16"><span class="b" data-b="tz" aria-hidden="true"></span><h2>Turmzoff</h2><p>Turmkampf für 1–8</p></a>
 <a class="k" style="background:#62d6ff" href="blitzbirne.html?v=15"><span class="b" data-b="bb" aria-hidden="true"></span><h2>Blitzbirne</h2><p>Quiz für Kinder</p></a>
@@ -29,10 +30,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid #2220
 <a class="s" href="statistik.html?v=16">Statistik und Spieler</a>
 <button id="weg" type="button" class="klein">Diese Figur von der Startseite nehmen</button></main>
 <script src="figur.js?v=14"></script>
-<script src="spieler.js?v=16"></script>
+<script src="spieler.js?v=24"></script>
 <script src="kanone.js?v=1"></script>
 <script src="turm3d.js?v=15"></script>
 <script src="bilder.js?v=1"></script>
+<script src="bilder2.js?v=1"></script>
 <script>
 // Automatisch für alte Handys übersetzt. Lesbare Fassung: Ordner quelle
 (function(){var $=function $2(i){return document.getElementById(i)},leer=function leer2(e){while(e.firstChild)e.removeChild(e.firstChild)},klein=function klein2(s){return String(s||"").trim().toLowerCase()};var go=function go2(){var c=location.hash.match(/^#[ABC][A-Z]{4}$/);if(c)[].forEach.call(document.
@@ -45,8 +47,8 @@ function zeigWer(neu){$("spiele").hidden=true;$("wer").hidden=false;var l=alle()
 FIG.lebendig(c,200))});if(!neu){l.forEach(function(x){var b2=document.createElement("button"),n=document.createElement("span");b2.type="button";b2.className="sp";n.className="n";n.textContent=x.n;b2.appendChild(FIG.lebendig(x.a,px));b2.appendChild(n);b2.onclick=function(){return waehle(x)};r.appendChild(
 b2)});var b=document.createElement("button");b.type="button";b.className="sp neu";b.innerHTML='<i><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="M19 4v30M4 19h30" stroke="#22203a" stroke-width="7" stroke-linecap="round"/></svg></i><span class="n">Neue Figur</span>';b.onclick=
 function(){$("name").value="";zeigWer(true);$("name").focus()};r.appendChild(b)}scrollTo(0,0)}function waehle(x){setze(x.n,x.a);DBS.ich({name:x.n,av:x.a});zeigSpiele();try{history.pushState({s:1},"",location.href)}catch(e){}}function zeigSpiele(){var i=DBS.ich();merke("1");$("wer").hidden=true;$("sp\
-iele").hidden=false;leer($("reihe"));$("hallo").textContent=i.name;leer($("ich"));$("ich").appendChild(FIG.lebendig(i.av,170));try{BILDER()}catch(e){}scrollTo(0,0)}var anfang=function anfang2(){merke("0");zeigWer()};$("neu").onsubmit=function(e){e.preventDefault();var n=$("name").value.trim().slice(
-0,14);if(!n){$("info").textContent="Erst einen Namen eintippen.";return $("name").focus()}if(alle().some(function(x){return klein(x.n)==klein(n)})){$("info").textContent=n+" gibt es schon. Tippe auf „Zurück“ und wähle die Figur aus.";return}$("name").blur();FIG.editor(null,function(a){return waehle(
+iele").hidden=false;leer($("reihe"));$("hallo").textContent=i.name;leer($("ich"));$("ich").appendChild(FIG.lebendig(i.av,170));try{KACHELN();BILDER()}catch(e){}scrollTo(0,0)}var anfang=function anfang2(){merke("0");zeigWer()};$("neu").onsubmit=function(e){e.preventDefault();var n=$("name").value.trim().
+slice(0,14);if(!n){$("info").textContent="Erst einen Namen eintippen.";return $("name").focus()}if(alle().some(function(x){return klein(x.n)==klein(n)})){$("info").textContent=n+" gibt es schon. Tippe auf „Zurück“ und wähle die Figur aus.";return}$("name").blur();FIG.editor(null,function(a){return waehle(
 {n:n,a:a})})};$("doch").onclick=function(){return zeigWer()};$("wechsel").onclick=anfang;$("bild").onclick=function(){var i=DBS.ich();FIG.editor(i.av,function(a){setze(i.name,a);DBS.ich({av:a});zeigSpiele()})};var an=0;$("weg").onclick=function(){var b=$("weg");if(!an){an=1;b.textContent="Wirklich? \
 Nochmal tippen. Die Statistik bleibt.";setTimeout(function(){an=0;b.textContent="Diese Figur von der Startseite nehmen"},4e3);return}var n=DBS.ich().name;F.liste=F.liste.filter(function(x){return klein(x.n)!=klein(n)});if(F.aus.indexOf(klein(n))<0)F.aus.push(klein(n));merk();DBS.ich({name:"",av:""});
 anfang()};addEventListener("popstate",function(){if($("wer").hidden)anfang()});addEventListener("pageshow",function(e){if(e.persisted&&war())zeigSpiele()});war()&&DBS.ich().name?zeigSpiele():zeigWer()})();
