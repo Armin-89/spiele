@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dorfkapelle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="tisch.css?v=16">
+<style>
+:root{--bg:#6fc3ee;--card:#eaf7ff}h1{font-size:47px;font-size:clamp(38px,13vw,80px)}
+.dk h3{font:400 21px/1.1 "Lilita One",sans-serif;margin:14px 0 6px;display:flex;align-items:center;justify-content:space-between}.dk h3 small{font:800 14px/1.2 Nunito,sans-serif;text-align:right}
+.lied{display:flex;align-items:center;background:var(--card);border-radius:18px;padding:12px}.lied>div{flex:1 1 100%;min-width:0}.lied b{display:block;font:400 25px/1.05 "Lilita One",sans-serif}.lied small{font:800 14px/1.3 Nunito,sans-serif}.lied{flex-wrap:wrap}.lied button{flex:1;margin:10px 0 0}.lied button+button{margin-left:8px}.lied button{min-height:50px;padding:0 14px;font-size:17px}
+.arten{display:flex;flex-wrap:wrap;margin:0 -3px 8px}.arten button{flex:1 1 30%;margin:3px;min-height:44px;padding:4px 9px;font-size:16px;line-height:1.05;background:var(--card);color:var(--ink);box-shadow:0 3px 0 rgba(29,21,51,.28)}.arten button.an{background:#ffd23f;box-shadow:0 3px 0 var(--ink)}.arten button:disabled{opacity:1}
+.ins{display:flex;flex-wrap:wrap;margin:0 -3px}.ins>div{width:25%;padding:3px}.ins button{position:relative;width:100%;height:98px;border-radius:16px;padding:2px;background:rgba(234,247,255,.72);box-shadow:0 4px 0 rgba(29,21,51,.28);color:var(--ink);font:800 11.5px/1 Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:7px}.ins canvas{width:68px;height:68px;display:block;flex:none}.ins button.ich{background:#ffd23f;box-shadow:0 4px 0 var(--ink)}.ins button:disabled{opacity:1;background:rgba(234,247,255,.34)}.ins button:disabled canvas{opacity:.55}.ins .avatar{position:absolute;right:3px;top:3px;box-shadow:0 0 0 2px #fff}
+.zahl{display:flex;align-items:center}.zahl button{width:48px;min-height:44px;padding:0;font-size:26px}.zahl b{font:400 26px/1 "Lilita One",sans-serif;width:40px;text-align:center}
+.wer{display:flex;flex-wrap:wrap;justify-content:center;margin:10px 0 0}.wer span{display:flex;align-items:center;font:800 14px/1 Nunito,sans-serif;background:rgba(234,247,255,.6);border-radius:20px;padding:3px 10px 3px 3px;margin:2px}.wer .avatar{margin-right:5px}.wer .ok{background:#b9f5c4}
+.hak{display:flex;align-items:center;font-weight:800;margin:12px 0 0;line-height:1.2}.hak input{width:26px;height:26px;margin:0 10px 0 0;flex:none}
+.liste{max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch}.liste h4{font:400 18px/1 "Lilita One",sans-serif;margin:12px 0 5px}.liste button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;text-align:left;font:800 16px/1.1 Nunito,sans-serif;padding:5px 12px;margin:0 0 6px;box-shadow:none;background:#fff;color:var(--ink)}.liste button.an{background:#ffd23f}
+.bogen{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(29,21,51,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}.bogen[hidden]{display:none}.bogen>div{background:var(--bg);border-radius:20px;padding:14px;width:100%;max-width:440px}.bogen h2{margin:0}
+.buehne{position:fixed;left:0;right:0;top:0;bottom:0;background:#241a3d;z-index:10;padding-bottom:env(safe-area-inset-bottom);display:flex;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.buehne>div{flex:1;position:relative;overflow:hidden}.buehne canvas{position:absolute;left:0;top:0;display:block;touch-action:none}
+.dk .start{position:-webkit-sticky;position:sticky;bottom:0;padding:10px 0 4px;margin-top:6px;background:linear-gradient(rgba(111,195,238,0),var(--bg) 30%)}.dk .start button{width:100%}
+</style></head><body><main id="app"></main><div id="net" hidden role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@2.18.8/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="figur.js?v=15"></script>
+<script src="spieler.js?v=25"></script>
+<script src="tisch.js?v=29"></script>
+<script src="lieder.js?v=3"></script>
+<script src="klang.js?v=3"></script>
+<script src="kapelle3d.js?v=2"></script>
+<script>
+// ==REGELN==
+var Kapelle=(function(){
+const IN=LIEDER.INS.map(i=>i[0]),VOR=['tr','tu','sz','po','th','kl','gl'],rnd=n=>Math.floor(Math.random()*n);let merk={};
+// nächstes Lied der gewählten Musikart: erst alle durch, bevor sich eins wiederholt
+function naechstes(art){const h=merk.war=merk.war||[],l=LIEDER.L.filter(x=>art=='alle'||x.a==art);let f=l.filter(x=>h.indexOf(x.id)<0);if(!f.length){const z=h[h.length-1];merk.war=h.filter(id=>!l.some(x=>x.id==id));f=l.filter(x=>x.id!=z)}return(f.length?f:l)[rnd(f.length||l.length)].id}
+const gespielt=id=>{merk.war=(merk.war||[]).filter(x=>x!=id).concat(id)};
+function start(P,opt,t){const G={ord:P.map(p=>p.id),nm:{},bot:{},chef:(P.filter(p=>!p.bot)[0]||P[0]).id,ph:'wahl',art:merk.art||'alle',lied:naechstes(merk.art||'alle'),anz:Math.max(P.length,merk.anz||4),I:{},st:{},ok:{},erg:{},comp:[],t0:0,bis:0,fertig:false,aus:[]};P.forEach(p=>{G.nm[p.id]=p.name;G.st[p.id]=1;if(p.bot){G.bot[p.id]=1;G.ok[p.id]=true;G.st[p.id]=2}});return G}
+const frei=(G,i)=>!G.ord.some(p=>G.I[p]===i);
+// Dauer von Vorspann (Einzähler) in Schlägen
+const einz=S=>S.l.b*Math.ceil((S.vor+S.l.b)/S.l.b);
+function los(G,t){G.ord.forEach(p=>{if(!G.I[p])G.I[p]=VOR.filter(i=>frei(G,i))[0]});const o=VOR.filter(i=>frei(G,i));G.comp=o.slice(0,Math.max(0,Math.min(7,G.anz)-G.ord.length));const S=LIEDER.stueck(G.lied);merk.anz=G.anz;merk.art=G.art;gespielt(G.lied);G.ph='spiel';G.erg={};G.t0=t+3200+einz(S)*60000/S.l.v;G.bis=G.t0+S.dauer*1000;G.nr=(G.nr||0)+1;G.ord.forEach(p=>{if(G.bot[p])G.erg[p]={p:62+rnd(33),s:5+rnd(30)}})}
+function aktion(G,p,a,t){if(G.ord.indexOf(p)<0)return false;
+  if(G.ph=='wahl'){
+    if(a.k=='ins'){if(IN.indexOf(a.i)<0||G.ord.some(q=>q!==p&&!G.bot[q]&&G.I[q]===a.i))return false;G.ord.forEach(q=>{if(G.bot[q]&&G.I[q]===a.i)G.I[q]=null});G.I[p]=a.i;G.ok[p]=false;return true}
+    if(a.k=='st'&&[1,2,3].indexOf(a.s)>=0){G.st[p]=a.s;return true}
+    if(a.k=='ok'){if(!G.I[p])return false;G.ok[p]=!!a.v;if(G.ord.every(q=>G.ok[q]))los(G,t);return true}
+    if(p===G.chef&&a.k=='art'&&(a.a=='alle'||LIEDER.ART[a.a])){if(a.a==G.art)gespielt(G.lied);G.art=a.a;G.lied=naechstes(a.a);return true}
+    if(p===G.chef&&a.k=='anz'&&a.n>=G.ord.length&&a.n<=7){G.anz=a.n|0;return true}}
+  if(G.ph=='spiel'&&a.k=='erg'&&a.nr===G.nr&&a.p>=0&&a.p<=100&&!G.erg[p]){G.erg[p]={p:Math.round(a.p),s:a.s|0};return true}
+  return false}
+function takt(G,t,istBot){
+  if(G.ph=='wahl'){let n=false;G.ord.forEach(q=>{if(G.bot[q]&&!G.I[q]){G.I[q]=VOR.filter(i=>frei(G,i))[0];n=true}});return n}
+  if(G.ph=='spiel'){if(t>G.bis+1200&&(G.ord.every(p=>G.erg[p])||t>G.bis+7000)){G.ord.forEach(p=>{if(!G.erg[p])G.erg[p]={p:0,s:0}});G.ph='applaus';G.bis=t+6500;return true}return false}
+  if(G.ph=='applaus'&&!G.fertig&&t>G.bis){G.fertig=true;return true}return false}
+const punkte=(G,p)=>Math.round(G.erg[p].p*(1+.1*(G.st[p]-1)));
+const offen=G=>({ord:G.ord,bot:G.bot,chef:G.chef,ph:G.ph,art:G.art,lied:G.lied,anz:G.anz,I:G.I,st:G.st,ok:G.ok,erg:G.erg,comp:G.comp,t0:G.t0,nr:G.nr||0,quote:G.ph=='applaus'?Math.round(G.ord.reduce((s,p)=>s+G.erg[p].p,0)/G.ord.length):0});
+const ende=G=>G.fertig?G.ord.map(id=>({id,punkte:punkte(G,id),text:punkte(G,id)+' Punkte, '+G.erg[id].p+' % getroffen, '+['','leicht','mittel','schwer'][G.st[id]]})).sort((a,b)=>b.punkte-a.punkte):null;
+function mitschrift(G,d,t){if(d&&d.k=='u'&&typeof d.a=='number'){G.aus=G.aus||[];if(G.aus.length<40)G.aus.push({k:'u2',z:d.von,a:d.a,h:t})}}
+return{start,aktion,takt,ende,offen,mitschrift,einz,punkte,wieder(){}}})();
+// ==/REGELN==
+(function(){
+const mein={get(){try{return JSON.parse(localStorage.getItem('dk-wahl'))||{}}catch(e){return{}}},set(o){const x=Object.assign(this.get(),o);try{localStorage.setItem('dk-wahl',JSON.stringify(x))}catch(e){}return x}};
+let ac=null,K=null,ICH=null,andere={},sende=null;
+const an=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();K=Klang(ac);LIEDER.INS.forEach((i,n)=>setTimeout(()=>K.lade(i[0]),n*250))}if(ac.state!='running')ac.resume()}catch(e){}};['touchend','click','touchstart'].forEach(e=>addEventListener(e,an,true));
+// ---------- gemeinsame Uhr: viele kurze Fragen an den Gastgeber, die schnellste Antwort zählt ----------
+let proben=[],off=0;
+function strom(d){if(!d)return;if(d.k=='u2'&&d.z===ICH){const b=Date.now(),rt=(b-d.a)-(d.ab-d.h),o=((d.h-d.a)+(d.ab-b))/2;if(rt>=0&&rt<4000){proben.push([rt,o]);if(proben.length>40)proben.shift();const l=proben.slice().sort((x,y)=>x[0]-y[0]).slice(0,3);off=l.reduce((s,x)=>s+x[1],0)/l.length}}
+  if(d.k=='n'&&d.von!==ICH)andere[d.von]={p:d.p,c:d.c,g:d.g}}
+const jetzt=()=>Date.now()+off;
+// ---------- Bilder der Musiker ----------
+const bilder={};let arbeit=[];
+function figurBild(av,ins,k){const s=av+'|'+ins+'|'+k;if(bilder[s])return bilder[s].fertig?bilder[s].z:null;const z=document.createElement('canvas');bilder[s]={z,fertig:false};arbeit.push({s,av,ins,k});if(arbeit.length==1)setTimeout(werk,0);return null}
+function werk(){if(!arbeit.length)return;if(!FIG.da){if(FIG.kaputt){arbeit=[];return}FIG.hole3();return setTimeout(werk,150)}const a=arbeit[0],b=bilder[a.s];try{if(a.k==9)MUSIKER.bild(b.z,a.av,a.ins,0,180,180,true);else MUSIKER.bild(b.z,a.av,a.ins,a.k,330,440)}catch(e){if(window.console)console.error(e)}b.fertig=true;if(b.cb)b.cb.forEach(f=>f(b.z));arbeit.shift();if(arbeit.length)setTimeout(werk,12)}
+const NEUTRAL=FIG.zufall('kapelle');
+function insBild(ins,z){const f=q=>{z.width=z.height=180;z.getContext('2d').drawImage(q,0,0)};const q=figurBild(NEUTRAL,ins,9);if(q)f(q);else{const b=bilder[NEUTRAL+'|'+ins+'|9'];(b.cb=b.cb||[]).push(f)}return z}
+const stern=n=>'★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n),zeitS=s=>Math.floor(s/60)+':'+('0'+Math.round(s%60)).slice(-2);
+// ---------- Auswahl ----------
+let probe=null;
+function anhoeren(id){an();if(!K)return;stopp();const S=LIEDER.stueck(id),l=[],t0=ac.currentTime+.12+S.sek(S.vor)-S.sek(0);['tr','tu','po'].forEach(i=>LIEDER.stimme(S,i).forEach(n=>{const t=S.sek(n[0]);if(t<9)l.push([t0+t,i,n[2],S.sek(n[0]+n[1])-t])}));l.sort((a,b)=>a[0]-b[0]);let i=0,H=[];probe=setInterval(()=>{while(i<l.length&&l[i][0]<ac.currentTime+.3){H.push(K.spiel(l[i][1],l[i][2],l[i][0],l[i][3]*.92,l[i][1]=='tr'?.9:.5));i++}if(i>=l.length)stopp(true)},80);probe.H=0;stopp.H=H}
+function stopp(sanft){if(probe)clearInterval(probe);probe=null;if(!sanft&&stopp.H)stopp.H.slice(-12).forEach(h=>h.ende());stopp.H=null}
+function wahl(box,T){const{g,ich,el,setz,p,tu}=T,chef=ich===g.chef,m=mein.get(),l=LIEDER.hole(g.lied),S=LIEDER.stueck(g.lied);
+  if(!box.W||!box.contains(box.W)){box.W=el('div',{class:'dk'});box.bogen=el('div',{class:'bogen',hidden:true,onclick(e){if(e.target===box.bogen)box.bogen.hidden=true}});setz(box,box.W,box.bogen);if(ich){const w=m.ins&&!g.ord.some(q=>q!==ich&&!g.bot[q]&&g.I[q]===m.ins)?m.ins:LIEDER.INS.map(i=>i[0]).filter(i=>!g.ord.some(q=>g.I[q]===i))[0];if(!g.I[ich]&&w)tu({k:'ins',i:w});if(m.st&&m.st!==g.st[ich])tu({k:'st',s:m.st})}}
+  const ruhig=ich&&g.ok[ich],k=[el('h3',{},'Welche Musik?',chef?'':el('small',{},p(g.chef).name+' sucht aus')),el('div',{class:'arten'},[['alle','Alles gemischt']].concat(Object.keys(LIEDER.ART).map(a=>[a,LIEDER.ART[a]])).map(a=>el('button',{type:'button',disabled:!chef,class:g.art===a[0]?'an':'','aria-pressed':g.art===a[0],onclick(){if(g.art!==a[0]){stopp();tu({k:'art',a:a[0]})}}},a[1]))),el('div',{class:'lied'},el('div',{},el('small',{},'Als Nächstes'),el('b',{},l.n),el('small',{},stern(l.s)+' · '+zeitS(S.dauer))),el('button',{type:'button',class:'plain',onclick(){if(probe)stopp();else anhoeren(g.lied)}},'Anhören'),chef?el('button',{type:'button',onclick(){stopp();tu({k:'art',a:g.art})}},'Anderes'):''),
+    el('h3',{},'Dein Instrument'),el('div',{class:'ins'},LIEDER.INS.map(i=>{const w=g.ord.filter(q=>g.I[q]===i[0])[0],fremd=w&&w!==ich&&!g.bot[w];return el('div',{},el('button',{type:'button',disabled:!ich||fremd,class:w===ich&&ich?'ich':'','aria-pressed':w===ich,onclick(){mein.set({ins:i[0]});an();if(K){const q=i[0]=='sz'?[[0],[1],[1],[2]]:i[0]=='po'?[[53,57,60],[58,62,65],[53,57,60]]:{tu:[[43],[47],[50],[43]],th:[[55],[59],[62],[55]],gl:[[79],[83],[86],[91]]}[i[0]]||[[67],[71],[74],[79]];q.forEach((x,n)=>K.spiel(i[0],x,ac.currentTime+.05+n*.2,.19,.9))}tu({k:'ins',i:i[0]})}},insBild(i[0],el('canvas',{'aria-hidden':'true'})),i[1],w?DBS.bildEl(p(w).av,26):''))}))];
+  if(ich)k.push(el('h3',{},'Wie schwer?'),el('div',{class:'row'},[[1,'Leicht'],[2,'Mittel'],[3,'Schwer']].map(x=>el('button',{type:'button',class:g.st[ich]===x[0]?'':'plain','aria-pressed':g.st[ich]===x[0],onclick(){mein.set({st:x[0]});tu({k:'st',s:x[0]})}},x[1]))));
+  const co=Math.max(0,g.anz-g.ord.length);k.push(el('h3',{},'Instrumente in der Kapelle',chef?el('div',{class:'zahl'},el('button',{type:'button',class:'plain','aria-label':'weniger',disabled:g.anz<=g.ord.length,onclick(){tu({k:'anz',n:g.anz-1})}},'−'),el('b',{},g.anz),el('button',{type:'button',class:'plain','aria-label':'mehr',disabled:g.anz>=7,onclick(){tu({k:'anz',n:g.anz+1})}},'+')):el('b',{},g.anz)),el('p',{style:'margin:0;font-weight:800'},co?(co==1?'Eins davon':co+' davon')+' spielt der Computer.':'Alle Instrumente spielt ihr selbst.'));
+  const h=el('input',{type:'checkbox',checked:!!m.fern});h.onchange=()=>mein.set({fern:h.checked});k.push(el('label',{class:'hak'},h,'Ich sitze woanders oder trage Kopfhörer: alle Instrumente hier abspielen'));
+  k.push(el('div',{class:'wer'},g.ord.map(q=>el('span',{class:g.ok[q]?'ok':''},DBS.bildEl(p(q).av,28),(q===ich?'Du':p(q).name)+(g.ok[q]?' ✓':' …')))));
+  if(ich)k.push(el('div',{class:'start'},el('button',{type:'button',class:ruhig?'plain':'red',onclick(){an();stopp();tu({k:'ok',v:!ruhig})}},ruhig?'Warte auf die anderen … (doch noch ändern)':'Ich bin bereit!')));
+  setz(box.W,k);
+  g.ord.forEach(q=>{if(g.I[q]&&(q===ich||g.ok[q]))[0,1].forEach(z=>figurBild(p(q).av,g.I[q],z))})}
+// ---------- Bühne und Notenbahn ----------
+const FARB=['#ff4d6d','#ffc233','#38d06a','#3fa2ff'],INK='#1d1533';
+const misch=(h,f)=>{const n=parseInt(h.slice(1),16),q=i=>Math.max(0,Math.min(255,Math.round((n>>i&255)*f)));return'rgb('+q(16)+','+q(8)+','+q(0)+')'};
+function Spiel(box,T){const{g,ich,p,tu,strom:st,el,setz}=T,fern=!!mein.get().fern,chef=ich===g.chef;const cv=el('canvas',{role:'img','aria-label':'Notenbahn'}),in_=el('div',{},cv),bu=el('div',{class:'buehne'},in_),x=cv.getContext('2d');setz(box,bu);
+  const S=LIEDER.stueck(g.lied),B=S.l.b,stufe=ich?g.st[ich]:2,ins=ich?g.I[ich]:null,N=ins?LIEDER.noten(S,ins,stufe):[],sp=stufe+1,sicht=[0,2.5,2.1,1.75][stufe],eng=[0,1.45,1,.85][stufe],vorl=Kapelle.einz(S);
+  N.forEach(n=>{n.q=0;n.a=0});// q: 0 offen, 1 daneben, 2..4 getroffen
+  // wer steht auf der Bühne
+  const M=g.ord.map(q=>({id:q,av:p(q).av||NEUTRAL,name:q===ich?'Du':p(q).name,ins:g.I[q],bot:!!g.bot[q]})).concat(g.comp.map(i=>({id:'c'+i,av:FIG.zufall('komp'+i),name:'',ins:i,comp:true})));
+  M.forEach(m=>{m.n=LIEDER.stimme(S,m.ins).map(n=>[S.sek(n[0]),S.sek(n[0]+n[1])-S.sek(n[0]),n[2]]);m.i=0;m.v=0;m.schlag=-9;m.hoert=m.id!==ich&&(fern||(chef&&(m.comp||m.bot)))});
+  // Reihenfolge: Schlagzeug und Tuba außen, eigene Figur mittig
+  const pl=M.slice().sort((a,b)=>(b.id===ich)-(a.id===ich)),reihe=[];pl.forEach((m,i)=>i%2?reihe.push(m):reihe.unshift(m));
+  M.forEach(m=>{figurBild(m.av,m.ins,0);figurBild(m.av,m.ins,1)});
+  let W=0,H=0,d=1,hint=null,noteB=[],p0=null,lauf=true,summe=0,combo=0,best=0,urteil=null,druck=[0,0,0,0],finger={},ver=[],funken=[],gesendet=0,fertig=false,klick=-vorl,zi=0;
+  const yb=()=>Math.round(H*.40),yh=()=>H-Math.max(74,H*.125);
+  function groesse(){const b=in_.clientWidth,h=in_.clientHeight;if(!b||!h||(b==W&&h==H))return;W=b;H=h;d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';hinten();noten()}
+  function hinten(){hint=document.createElement('canvas');hint.width=W*d;hint.height=H*d;const c=hint.getContext('2d');c.scale(d,d);const Y=yb();let q=c.createLinearGradient(0,0,0,Y);q.addColorStop(0,'#3d8fe0');q.addColorStop(.7,'#bfe6ff');c.fillStyle=q;c.fillRect(0,0,W,H);
+    const u=W/375;c.save();c.translate(W/2,Y);c.scale(u,u);
+    // Berge, Hügel, Dorf
+    c.fillStyle='#7fa9cf';c.beginPath();c.moveTo(-190,-40);[[-150,-120],[-110,-80],[-60,-150],[0,-85],[50,-130],[110,-75],[150,-112],[195,-50]].forEach(a=>c.lineTo(a[0],a[1]));c.lineTo(195,0);c.lineTo(-190,0);c.fill();c.fillStyle='#fff';[[-150,-120,16],[-60,-150,20],[50,-130,18],[150,-112,14]].forEach(a=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(a[0]-a[2],a[1]+a[2]*1.1);c.lineTo(a[0]-a[2]*.3,a[1]+a[2]*.75);c.lineTo(a[0]+a[2]*.3,a[1]+a[2]*1.15);c.lineTo(a[0]+a[2],a[1]+a[2]*.95);c.fill()});
+    c.fillStyle='#63b857';c.beginPath();c.ellipse(-110,0,170,66,0,0,7);c.fill();c.fillStyle='#74c964';c.beginPath();c.ellipse(120,4,180,60,0,0,7);c.fill();
+    const haus=(X,Y2,b,h,f,r)=>{c.fillStyle=f;c.fillRect(X,Y2-h,b,h);c.fillStyle='rgba(29,21,51,.14)';c.fillRect(X+b*.68,Y2-h,b*.32,h);c.fillStyle=r;c.beginPath();c.moveTo(X-4,Y2-h);c.lineTo(X+b/2,Y2-h-b*.55);c.lineTo(X+b+4,Y2-h);c.fill();c.fillStyle='#5a4a78';c.fillRect(X+b*.2,Y2-h*.7,b*.18,h*.28);c.fillRect(X+b*.58,Y2-h*.7,b*.18,h*.28)};
+    haus(-176,-44,34,24,'#fff3dc','#c8553d');haus(-134,-52,28,20,'#ffe0b0','#a8432f');haus(96,-46,32,22,'#fff3dc','#c8553d');haus(140,-42,30,26,'#ffe9e0','#8f3b2b');
+    c.fillStyle='#fffaf0';c.fillRect(-92,-104,18,56);c.fillStyle='#ddd3c2';c.fillRect(-80,-104,6,56);haus(-74,-50,34,22,'#fffaf0','#a8432f');c.fillStyle='#3f7d6b';c.beginPath();c.moveTo(-95,-104);c.quadraticCurveTo(-98,-120,-86,-124);c.quadraticCurveTo(-82,-128,-83,-138);c.quadraticCurveTo(-84,-128,-80,-124);c.quadraticCurveTo(-68,-120,-71,-104);c.fill();c.fillStyle='#1d1533';c.beginPath();c.arc(-83,-92,4,0,7);c.fill();
+    c.restore();
+    // Podium
+    q=c.createLinearGradient(0,Y-34,0,Y+8);q.addColorStop(0,'#c98a4d');q.addColorStop(1,'#a3672f');c.fillStyle=q;c.beginPath();c.moveTo(W*.04,Y-36);c.lineTo(W*.96,Y-36);c.lineTo(W*1.02,Y+4);c.lineTo(-W*.02,Y+4);c.fill();c.strokeStyle='rgba(60,30,10,.35)';c.lineWidth=1.5;for(let i=1;i<10;i++){c.beginPath();c.moveTo(W*(.04+.092*i),Y-36);c.lineTo(W*(-.02+.104*i),Y+4);c.stroke()}
+    // Pfosten und Dach
+    [[.03,1],[.97,-1]].forEach(a=>{c.fillStyle='#8a5426';c.fillRect(W*a[0]-6,0,12,Y-16);c.fillStyle='rgba(255,255,255,.18)';c.fillRect(W*a[0]-4,0,3,Y-16)});
+    const wi=['#e8384f','#ffd23f','#3f8ff0','#5cc45a','#f58a2c'];for(let r=0;r<2;r++){const y0=r?46:34,ti=r?22:16;c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.moveTo(0,y0);c.quadraticCurveTo(W/2,y0+ti*2,W,y0);c.stroke();for(let i=0;i<13;i++){const t=(i+.5)/13,X=W*t,Y2=y0+ti*2*2*t*(1-t);c.fillStyle=wi[(i+r*2)%5];c.beginPath();c.moveTo(X-8,Y2);c.lineTo(X+8,Y2);c.lineTo(X,Y2+15);c.fill()}}
+    // Bahn
+    c.fillStyle='#241a3d';c.fillRect(0,Y,W,H-Y);q=c.createLinearGradient(0,Y,0,Y+26);q.addColorStop(0,'rgba(0,0,0,.55)');q.addColorStop(1,'rgba(0,0,0,0)');
+    for(let l=0;l<sp;l++){const a=[ort(l,sicht),ort(l+1,sicht),ort(l+1,-.6),ort(l,-.6)];const f=c.createLinearGradient(0,Y,0,H);f.addColorStop(0,'#33265a');f.addColorStop(1,l%2?'#4a3a80':'#574692');c.fillStyle=f;c.beginPath();a.forEach((o,i)=>i?c.lineTo(o[0],o[1]):c.moveTo(o[0],o[1]));c.fill()}
+    for(let l=0;l<=sp;l++){const a=ort(l,sicht),b=ort(l,-.6);c.strokeStyle=l&&l<sp?'rgba(255,255,255,.28)':'#ffd23f';c.lineWidth=l&&l<sp?1.5:4;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
+    c.fillStyle=q;c.fillRect(0,Y,W,26);
+    c.fillStyle='#7d4a1f';c.fillRect(0,Y-1,W,9);c.fillStyle='#ffd23f';c.fillRect(0,Y+7,W,2.5)}
+  // Ort auf der Bahn: Spurkante l (0..sp) und Sekunden bis zum Ton
+  const TIE=1.9;function mass(t){return 1/(1+Math.max(-.62,t/sicht)*TIE)}
+  function ort(l,t){const s=mass(t),s1=1/(1+TIE),Y=yb(),k=(s-s1)/(1-s1),bw=W*.96;return[W/2+(l/sp-.5)*bw*s,Y+4+(yh()-Y-4)*k,s]}
+  function noten(){const b=W*.96/sp,r=Math.min(b*.43,52);noteB=[0,1,2,3].map(l=>{const z=document.createElement('canvas'),R=r*d;z.width=R*2.2;z.height=R*1.7;const c=z.getContext('2d'),X=z.width/2,Y=z.height*.42,f=FARB[l];c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(X,Y+R*.42,R*1.02,R*.54,0,0,7);c.fill();c.fillStyle=misch(f,.55);c.beginPath();c.ellipse(X,Y+R*.24,R,R*.54,0,0,7);c.fill();c.fillRect(X-R,Y,R*2,R*.24);const g2=c.createLinearGradient(0,Y-R*.5,0,Y+R*.5);g2.addColorStop(0,misch(f,1.25));g2.addColorStop(1,f);c.fillStyle=g2;c.beginPath();c.ellipse(X,Y,R,R*.54,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(X,Y,R*.6,R*.31,0,0,7);c.fill();c.fillStyle=misch(f,.8);c.beginPath();c.ellipse(X,Y+R*.03,R*.42,R*.2,0,0,7);c.fill();c.globalAlpha=.55;c.fillStyle='#fff';c.beginPath();c.ellipse(X-R*.45,Y-R*.27,R*.24,R*.08,-.4,0,7);c.fill();return{z,b:r*2.2,h:r*1.7}})}
+  const lied=()=>(performance.now()-p0)/1000;
+  // ---------- Treffen ----------
+  const versatz=()=>{if(ver.length<6)return 0;const s=ver.slice(-14).sort((a,b)=>a-b);return Math.max(-.07,Math.min(.07,s[s.length>>1]))};
+  function tipp(l,fid){druck[l]=1;const t=lied(),v=versatz();if(t<-S.sek(0)-4)return;let bs=null,bd=9;for(let i=zi;i<N.length;i++){const n=N[i];if(n.t>t+.4)break;if(n.q||n.l!==l)continue;const e=Math.abs(t-v-n.t);if(e<bd){bd=e;bs=n}}
+    if(!bs||bd>.19*eng){if(t>-S.sek(S.vor)-.2&&t<S.dauer){summe=Math.max(0,summe-15);combo=0;urteil={t:'Daneben',f:'#ff8b9d',z:performance.now()};if(K)K.quak()}return}
+    ver.push(t-bs.t);const q=bd<.065*eng?4:bd<.115*eng?3:2;bs.q=q;combo++;best=Math.max(best,combo);const w=[0,0,50,80,100][q];summe+=bs.h?w*.7:w;urteil={t:q==4?'Super!':q==3?'Gut!':'Okay',f:q==4?'#ffd23f':q==3?'#8df0a4':'#d9d2f5',z:performance.now()};
+    const o=ort(l+.5,0);for(let i=0;i<(q==4?9:5);i++)funken.push({x:o[0],y:o[1],vx:(Math.random()-.5)*260,vy:-120-Math.random()*220,z:performance.now(),f:FARB[l]});
+    if(K&&ac){const a=ac.currentTime;const h=K.spiel(ins,bs.p,a,Math.max(.12,bs.t+bs.d*.94-t),1);bs.mit.forEach(m=>K.spiel(ins,m[2],a+bs.t+m[0]-t,m[1]*.94,.95));if(bs.h&&fid!=null){finger[fid]={n:bs,h,w,a:t}}}const ei=M.filter(m=>m.id===ich)[0];if(ei){ei.schlag=t}}
+  function los(fid){const f=finger[fid];if(!f)return;delete finger[fid];const t=lied(),n=f.n,r=Math.max(0,Math.min(1,(t-f.a+.12)/n.h));summe+=f.w*.3*r;n.a=1;if(r<1)f.h.ende()}
+  const spur=X=>{const b=W*.96;return Math.max(0,Math.min(sp-1,Math.floor(((X-W/2)/b+.5)*sp)))};
+  const down=(X,Y,id)=>{const r=cv.getBoundingClientRect();if(Y-r.top<yb())return;const l=spur(X-r.left);tipp(l,id)};
+  if(ich){cv.addEventListener('touchstart',e=>{e.preventDefault();an();[].slice.call(e.changedTouches).forEach(q=>down(q.clientX,q.clientY,q.identifier))},{passive:false});['touchend','touchcancel'].forEach(k=>cv.addEventListener(k,e=>{e.preventDefault();an();[].slice.call(e.changedTouches).forEach(q=>los(q.identifier))},{passive:false}));cv.addEventListener('mousedown',e=>{down(e.clientX,e.clientY,'m')});addEventListener('mouseup',()=>los('m'));const ta={};addEventListener('keydown',e=>{const i='1234'.indexOf(e.key);if(lauf&&i>=0&&i<sp&&!e.repeat)tipp(i,'k'+i)});addEventListener('keyup',e=>{const i='1234'.indexOf(e.key);if(i>=0)los('k'+i)})}
+  const quote=()=>{let n=0;for(let i=0;i<N.length;i++)if(N[i].q)n++;return n?Math.max(0,Math.min(100,summe/n)):0};
+  // ---------- Bild ----------
+  function mal(){if(!lauf||!document.body.contains(cv)){lauf=false;return}requestAnimationFrame(mal);groesse();if(!W)return;const nun=performance.now();if(p0==null||(nun-p0)/1000<-2.2){const neu=nun-(jetzt()-g.t0);p0=neu}const t=lied(),bt=t<0?t*S.l.v/60:null;
+    // Einzähler und Begleitung einplanen
+    if(K&&ac&&ac.state=='running'){const a=ac.currentTime;while(klick<0){const ks=S.sek(klick);if(ks>t+.25)break;if(ks>t-.05&&(chef||fern||!0))K.klick(Math.max(a,a+ks-t),klick%B==0);klick++}
+      M.forEach(m=>{while(m.i<m.n.length&&m.n[m.i][0]<t+.25){const n=m.n[m.i++],q=andere[m.id];if(m.hoert&&n[0]>t-.08&&(m.comp||m.bot||!q||q.g!==0))K.spiel(m.ins,n[2],a+n[0]-t,n[1]*.92,m.comp||m.bot?.62:.8)}})}
+    M.forEach(m=>{if(m.id===ich)return;while(m.v<m.n.length&&m.n[m.v][0]<=t){m.schlag=m.n[m.v][0];m.v++}});
+    // verpasste Töne
+    while(zi<N.length&&(N[zi].q||N[zi].t<t-.2*eng-.02)){if(!N[zi].q){N[zi].q=1;combo=0;urteil={t:'Verpasst',f:'#ff8b9d',z:nun}}zi++}
+    Object.keys(finger).forEach(f=>{const q=finger[f];if(t>=q.a+q.n.h)los(f)});
+    x.setTransform(d,0,0,d,0,0);x.drawImage(hint,0,0,W,H);
+    // Musiker
+    const n=reihe.length,Y=yb(),fh=Math.min(Y*.80,W/Math.max(2.35,n*.62+.55)/.62),beat=t<0?t*S.l.v/60:schlagBei(t);
+    const li=reihe.map((m,i)=>({m,i,hinten:n>4&&i%2==1}));li.sort((a,b)=>b.hinten-a.hinten);li.forEach(o=>{const m=o.m,X=W*(n==1?.5:.13+.74*o.i/(n-1)),sk=o.hinten?.9:1,Y2=Y-(o.hinten?22:4),ak=t-m.schlag<.16&&t>-.5,b=figurBild(m.av,m.ins,ak?1:0),q=andere[m.id],mies=q&&q.g===0;const w=fh*.75*sk,h=fh*sk,hu=g.ph=='applaus'?Math.abs(Math.sin(nun/170+o.i))*10:t>-9?Math.abs(Math.sin(beat*Math.PI/(B==3?1:1)))*3.2:0;
+      x.fillStyle='rgba(30,14,5,.28)';x.beginPath();x.ellipse(X,Y2-3,fh*.2,fh*.045,0,0,7);x.fill();
+      if(b){x.save();x.translate(X,Y2+h*.055-hu);x.rotate(Math.sin(beat*Math.PI/2+o.i)*.025);const s=ak?1.03:1;x.scale(s,2-s);x.drawImage(b,-w/2,-h,w,h);x.restore()}
+      if(ak&&nun-(m.fl||0)>330){m.fl=nun;funken.push({x:X+(Math.random()-.5)*20,y:Y2-h*.8,vx:(Math.random()-.5)*40,vy:-50,z:nun,f:m.id===ich?'#ffd23f':'#fff',no:1})}});
+    li.forEach(o=>{const m=o.m;if(!m.name)return;const X=W*(n==1?.5:.13+.74*o.i/(n-1)),Y2=Y-(o.hinten?22:4)-fh*(o.hinten?.9:1)*.93;x.font='800 12px Nunito,sans-serif';const q=m.id===ich?Math.round(quote()):andere[m.id]?andere[m.id].p:null,ez=n>4,nm=ez&&m.name.length>7?m.name.slice(0,6)+'.':m.name,z2=q==null||t<0?'':q+' %',s=ez||!z2?nm:nm+' '+z2,b=Math.max(x.measureText(s).width,z2&&ez?x.measureText(z2).width:0)+12,ho=ez&&z2?30:18;x.fillStyle=m.id===ich?'#ffd23f':'rgba(255,255,255,.9)';rund(X-b/2,Y2+9-ho,b,ho,9);x.fill();x.fillStyle=INK;x.textAlign='center';x.textBaseline='middle';if(ez&&z2){x.fillText(s,X,Y2-13);x.fillText(z2,X,Y2+1)}else x.fillText(s,X,Y2+.5)});
+    // Taktstriche
+    for(let k=Math.ceil(beat/B)*B-B;k<=S.ende;k+=B){const ks=S.sek(k)-t;if(ks>sicht)break;if(ks<-.5)continue;const a=ort(0,ks),b=ort(sp,ks);x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=1+2*a[2];x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
+    if(ich){
+      // Tasten
+      const kw=W*.96/sp,yy=yh();for(let l=0;l<sp;l++){const o=ort(l+.5,0),r=Math.min(kw*.46,56),e=druck[l],yo=e*5;x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(o[0],yy+12,r*1.04,r*.58,0,0,7);x.fill();x.fillStyle=misch(FARB[l],.45);x.beginPath();x.ellipse(o[0],yy+8,r,r*.55,0,0,7);x.fill();x.fillStyle=e>.05?misch(FARB[l],1.3):misch(FARB[l],.75);x.beginPath();x.ellipse(o[0],yy+yo,r,r*.55,0,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();if(e>.05){x.globalAlpha=e*.45;const a=ort(l,sicht*.8),b=ort(l+1,sicht*.8),c=ort(l+1,0),f=ort(l,0);x.fillStyle=FARB[l];x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(c[0],c[1]);x.lineTo(f[0],f[1]);x.fill();x.globalAlpha=1}druck[l]=Object.keys(finger).some(f=>finger[f].n.l==l)?1:e*.86}
+      // Töne, hinten zuerst
+      let bis=zi;while(bis<N.length&&N[bis].t<t+sicht)bis++;for(let i=bis-1;i>=Math.max(0,zi-8);i--){const n2=N[i],r=n2.t-t,gel=n2.q>1;if(n2.h&&(!gel||!n2.a)&&r+n2.h>-.1){const v=gel?0:Math.max(-.4,r),z=Math.min(sicht,r+n2.h);if(z>v){const a=ort(n2.l+.36,z),b=ort(n2.l+.64,z),c=ort(n2.l+.64,v),f=ort(n2.l+.36,v);x.globalAlpha=n2.q==1?.25:.85;x.fillStyle=gel?'#fff':FARB[n2.l];x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(c[0],c[1]);x.lineTo(f[0],f[1]);x.fill();x.globalAlpha=1}}
+        if(gel||r<-.55)continue;const o=ort(n2.l+.5,r),b=noteB[n2.l],s=o[2];x.globalAlpha=n2.q==1?.3:Math.min(1,(sicht-r)*5);x.drawImage(b.z,o[0]-b.b*s/2,o[1]-b.h*s*.45,b.b*s,b.h*s);x.globalAlpha=1}
+      if(urteil&&nun-urteil.z<650&&t>-1){const k=(nun-urteil.z)/650,gr=30*(k<.12?.6+k*3.6:1);x.globalAlpha=k>.6?(1-k)/.4:1;text(urteil.t,W/2,yh()-H*.115-k*14,gr,urteil.f);x.globalAlpha=1}
+      if(combo>4){text(combo+'',W*.13,Y+46,34,'#fff');text('in Folge',W*.13,Y+70,14,'#ffd23f')}}
+    funken=funken.filter(f=>nun-f.z<(f.no?1300:480));funken.forEach(f=>{const k=(nun-f.z)/1000;if(f.no){x.globalAlpha=1-k/1.3;text('♪',f.x+Math.sin(k*5)*7,f.y+f.vy*k,20,f.f);x.globalAlpha=1}else{x.globalAlpha=1-k/.48;x.fillStyle=f.f;x.beginPath();x.arc(f.x+f.vx*k,f.y+f.vy*k+520*k*k,4.5,0,7);x.fill();x.globalAlpha=1}});
+    // Fortschritt, Einzähler
+    x.fillStyle='rgba(29,21,51,.35)';rund(W*.12,7,W*.76,8,4);x.fill();x.fillStyle='#ffd23f';rund(W*.12,7,Math.max(8,W*.76*Math.max(0,Math.min(1,t/S.dauer))),8,4);x.fill();
+    if(t<0){const z=Math.floor(-beat+1e-3)+1,m=H*.62;if(beat>=-vorl-.02){const nr=((vorl-z)%B)+1,k=1-((-beat)%1||1);text(nr+'',W/2,m,100-30*k,nr==1?'#ffd23f':'#fff')}else{text(S.l.n,W/2,m-30,Math.min(34,W*1.55/S.l.n.length),'#ffd23f');text(ich?'Tippe die Farben, wenn die Töne':'Du schaust zu',W/2,m+14,18,'#fff');if(ich)text('unten in den Ringen ankommen',W/2,m+38,18,'#fff')}}
+    if(!ac||ac.state!='running')text('Kein Ton? Tippe einmal aufs Bild.',W/2,Y+90,17,'#fff');
+    if(g.ph=='applaus'||M.length&&spielG.ph=='applaus'){const Q=spielG.quote,ster=Q>=92?5:Q>=78?4:Q>=60?3:Q>=40?2:1,k=(nun-appl)/1000;x.fillStyle='rgba(36,26,61,.82)';x.fillRect(0,Y+10,W,H);text(['','Da üben wir nochmal!','Ganz nett!','Das klingt schon gut!','Bravo!','Zugabe! Zugabe!'][ster],W/2,Y+H*.13,32,'#ffd23f');for(let i=0;i<5;i++){const s=Math.max(0,Math.min(1,(k-.4-i*.28)*4));text('★',W/2+(i-2)*W*.165,Y+H*.26,i<ster?W*.17*(s||.6):W*.10,i<ster&&s?'#ffd23f':'#5b4b8f')}text('Die Kapelle hat '+Q+' % getroffen',W/2,Y+H*.37,20,'#fff');if(k<4&&nun-(mal.k||0)>90){mal.k=nun;funken.push({x:Math.random()*W,y:Y*.2+Math.random()*30,vx:(Math.random()-.5)*90,vy:-40,z:nun,f:FARB[Math.floor(Math.random()*4)]})}}
+    // Stand an die anderen, Ergebnis an den Gastgeber
+    if(ich&&t>0&&nun-gesendet>700&&!fertig){gesendet=nun;const l=N.slice(Math.max(0,zi-4),zi),gu=l.length<3||l.filter(q=>q.q>1).length>0?1:0;st({k:'n',p:Math.round(quote()),c:combo,g:gu})}
+    M.forEach(m=>{if(m.bot&&t>0&&(!m.w||nun-m.w>900)){m.w=nun;const e=spielG.erg[m.id];andere[m.id]={p:Math.max(0,Math.min(100,(e?e.p:80)+Math.round((Math.random()-.5)*6*(1-t/S.dauer)))),g:1}}});
+    if(ich&&!fertig&&t>S.dauer+.45){fertig=true;Object.keys(finger).forEach(los);N.forEach(q=>{if(!q.q)q.q=1});const e=N.length?Math.max(0,Math.min(100,summe/N.length)):0;const s=()=>{if(lauf&&spielG.ph=='spiel'&&!spielG.erg[ich]){tu({k:'erg',nr:g.nr,p:Math.round(e),s:best});setTimeout(s,1500)}};s()}}
+  let spielG=g,appl=0;
+  const schlagBei=t=>{let a=0,b=S.ende;for(let i=0;i<18;i++){const m=(a+b)/2;if(S.sek(m)<t)a=m;else b=m}return t>=S.dauer?S.ende+(t-S.dauer)*2:a};
+  const rund=(X,Y,b,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+b,Y,X+b,Y+h,r);x.arcTo(X+b,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+b,Y,r);x.closePath()};
+  const text=(s,X,Y,gr,f)=>{x.font='400 '+gr+'px "Lilita One",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=gr*.2;x.strokeStyle=INK;x.strokeText(s,X,Y);x.fillStyle=f;x.fillText(s,X,Y)};
+  andere={};mal();
+  return{nr:g.nr,neu(G){if(G.ph=='applaus'&&spielG.ph!='applaus'){appl=performance.now();if(K&&(chef||fern))K.jubel()}spielG=G},ende(){lauf=false},pruef:()=>({N,t:p0==null?null:lied(),off,summe,combo,q:quote(),proben:proben.length})}}
+let lauft=null;
+function zeichne(box,T){const g=T.g;ICH=T.ich;sende=T.strom;if(!g)return;
+  if(g.ph=='wahl'){if(lauft){lauft.ende();lauft=null;box.W=null}wahl(box,T);if(!zeichne.uhr&&T.ich&&T.ich!==g.chef){const u=()=>{if(ICH&&sende)sende({k:'u',a:Date.now()})};let n=0;zeichne.uhr=setInterval(()=>{if(++n>60||!document.body.contains(box)){clearInterval(zeichne.uhr);zeichne.uhr=0;return}u()},n<12?450:2000);u()}return}
+  if(!lauft||lauft.nr!==g.nr||!box.querySelector('.buehne')){if(lauft)lauft.ende();stopp();box.W=null;lauft=Spiel(box,T);window.__dk=lauft}lauft.neu(g)}
+Tisch({key:'dk',topic:'kapelle-3m',titel:'Dorfkapelle',min:1,max:7,start:Kapelle.start,aktion:Kapelle.aktion,takt:Kapelle.takt,ende:Kapelle.ende,offen:Kapelle.offen,wieder:Kapelle.wieder,mitschrift:Kapelle.mitschrift,strom,zeichne,optionen:[],
+  text:'Jedes Handy ist ein Instrument. Zusammen spielt ihr ein Lied, vom Kinderlied über die Polka bis zum Can-Can. Für 1 bis 7 Leute.',
+  regeln:['Einer sucht die Musikart aus und bestimmt, wie viele Instrumente mitspielen. Das Lied wird ausgelost, und keins wiederholt sich, bevor alle dran waren. Was ihr nicht selbst besetzt, spielt der Computer.','Jeder nimmt ein eigenes Instrument und stellt für sich leicht, mittel oder schwer ein. So können Kinder und Erwachsene zusammen spielen.','Die Töne laufen auf dich zu. Tippe die Farbe an, wenn der Ton unten im Ring ankommt. Bei langen Tönen hältst du den Finger drauf.','Aus deinem Handy klingt nur dein Instrument. Triffst du nicht, fehlt es im Lied! Legt die Handys am besten nah zusammen und macht laut.','Sitzt jemand woanders, setzt er den Haken bei „Ich sitze woanders“. Dann hört er die ganze Kapelle.','Am iPhone muss der Klingelschalter an sein, sonst bleibt es stumm.'],
+  art:'<div style="display:flex;justify-content:center;align-items:flex-end;margin:4px 0" id="bandbild" role="img" aria-label="Drei Musiker mit Tuba, Tenorhorn und Trommel"></div>'});
+// Musiker auf der Startseite des Spiels
+(function mal(n){const e=document.getElementById('bandbild');if(!e){if(n<40)setTimeout(()=>mal(n+1),250);return}if(e.firstChild){setTimeout(()=>mal(0),900);return}
+  [['tr','m3'],['th','m5'],['sz','m8']].forEach(a=>{const z=document.createElement('canvas');z.style.cssText='width:33%;max-width:150px;margin:0 -1%';z.width=330;z.height=440;e.appendChild(z);const s=FIG.zufall(a[1]);const f=q=>{z.getContext('2d').drawImage(q,0,0)};const q=figurBild(s,a[0],1);if(q)f(q);else{const b=bilder[s+'|'+a[0]+'|1'];(b.cb=b.cb||[]).push(f)}});setTimeout(()=>mal(0),900)})(0);
+})();
+</script></body></html>
