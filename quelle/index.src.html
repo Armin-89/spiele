@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spieleabend</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}body{margin:0;font:700 17px/1.35 Nunito,system-ui,sans-serif;color:#22203a;background:#fff3d6;-webkit-tap-highlight-color:transparent}
+h1,h2,button{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;margin:0;line-height:1}h2{font-size:36px;font-size:clamp(34px,10vw,58px)}p{margin:8px 0 0;max-width:30em}
+button{border:0;color:#fff;background:#22203a;border-radius:14px;min-height:48px;padding:8px 16px;font-size:18px;cursor:pointer}button.hell{background:#fff;color:#22203a}button.rot{background:#d42a48}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid #22203a;outline-offset:-4px}
+#wer{min-height:100%;display:flex;flex-direction:column;background:#55c4f3 linear-gradient(#55c4f3,#b9ecff 60%,#5fbf62 60%,#48a654);padding:calc(26px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom))}
+#wer h1{font-size:52px;font-size:clamp(46px,14vw,84px);text-align:center;color:#22203a}#wer>p{text-align:center;margin:8px auto 0}
+#reihe{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:18px 0}
+.sp{width:33.33%;max-width:170px;min-width:104px;background:none;color:#22203a;padding:0;margin:0 0 16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.sp span.n{background:#fff;border-radius:99px;padding:7px 13px;font-size:18px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sp:active .ganz{transform:scale(1.06)}.sp.neu i{width:76px;height:76px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin:0 0 38px}.sp.neu span.n{background:#22203a;color:#fff}#wer.wenig .sp{width:auto;min-width:142px}
+#wer.wiese{height:100%;min-height:440px;position:relative;overflow:hidden;background:#55c4f3 linear-gradient(#55c4f3,#c4efff 47%,#7ccf62 47%,#48a654)}#wer.wiese>*{position:relative}#wer.wiese #huegel{position:absolute;left:0;bottom:53%;width:100%;height:150px;display:block}#huegel{display:none}#wer.wiese #reihe{display:block;padding:0;min-height:0}
+.wi{position:absolute;left:0;top:0;padding:0;background:none;border-radius:20px;color:#22203a;transform-origin:50% 95.5%;opacity:0;transition:opacity .3s;display:flex;flex-direction:column;align-items:center;will-change:transform}.wi.da{opacity:1}.wi canvas{display:block;flex:none;pointer-events:none}.wi .n{background:#fff;border-radius:99px;padding:6px 12px;font-size:18px;white-space:nowrap;margin-top:-4px}#mehr{align-self:center;flex:none;z-index:5}
+#wer form{background:#fff3d6;border-radius:20px;padding:16px;width:100%;max-width:420px;margin:0 auto}form button{width:100%;margin-top:12px}label{display:block}input{display:block;width:100%;font:800 20px Nunito,sans-serif;padding:12px 14px;margin-top:4px;border:3px solid #22203a;border-radius:12px;background:#fff;color:#22203a}
+#info{font-weight:800;color:#b3122f}#info:empty{display:none}
+.kopf{display:flex;align-items:flex-end;background:#55c4f3 linear-gradient(#8fdcff 78%,#5fbf62 78%);padding:calc(14px + env(safe-area-inset-top)) 18px 0}.kopf>div{flex:1;min-width:0;padding:0 0 14px 12px;align-self:center}.kopf h1{font-size:34px;font-size:clamp(30px,9vw,48px);overflow-wrap:anywhere;margin-bottom:12px}.kopf button{font-size:16px;min-height:44px;padding:6px 12px;margin:0 6px 7px 0}
+.kacheln{display:flex;flex-wrap:wrap;padding:6px 8px;max-width:900px;margin:0 auto}.k{width:calc(50% - 16px);margin:8px;border-radius:22px;overflow:hidden;color:#22203a;text-decoration:none;box-shadow:0 5px 0 rgba(34,32,58,.22);transition:transform .12s}.k:active{transform:translateY(4px) scale(.98)}.b{display:block;position:relative;width:100%;padding-top:100%;overflow:hidden;background:rgba(255,255,255,.4)}.k h2{font-size:25px;font-size:clamp(21px,6.3vw,32px);padding:11px 12px 0}.k p{margin:3px 0 12px;padding:0 12px;font-size:15px;line-height:1.25}@media(min-width:720px){.k{width:calc(33.33% - 16px)}}#allein{text-align:center;margin:16px auto 4px;padding:0 18px}.s{display:block;max-width:868px;margin:10px 16px;padding:17px;border-radius:18px;background:#22203a;color:#fff;text-align:center;text-decoration:none;font:400 21px "Lilita One","Arial Black",sans-serif}@media(min-width:900px){.s{margin:10px auto}}.klein{background:none;color:#22203a;font:800 16px Nunito,sans-serif;text-decoration:underline;padding:14px 22px}</style></head><body>
+<main id="wer" hidden><svg id="huegel" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 96Q70 30 150 84T290 70T400 88V150H0Z" fill="#9adfa0"/><path d="M0 120Q90 74 190 118T400 104V150H0Z" fill="#7ccf62"/></svg><h1>Wer spielt?</h1><p id="sub"></p><div id="reihe"></div><button type="button" id="mehr" hidden>Neue Figur</button>
+<form id="neu" hidden><label>Wie heißt du?<input id="name" maxlength="14" autocomplete="off" placeholder="Spitzname"></label><p id="info" role="alert"></p><button class="rot">Figur bauen</button><button type="button" class="hell" id="doch">Zurück</button></form></main>
+<main id="spiele" hidden><div class="kopf"><span id="ich"></span><div><h1 id="hallo"></h1><button id="bild" type="button">Figur ändern</button><button id="wechsel" type="button" class="hell">Spieler wechseln</button></div></div>
+<p id="allein">Jedes Spiel geht auch allein gegen Computergegner.</p>
+<div class="kacheln">
+<a class="k" style="background:#ffc928" href="alle-gegen-alle.html?v=16"><span class="b" data-b="aga" aria-hidden="true"></span><h2>Alle gegen alle</h2><p>Quizshow für 2–16</p></a>
+<a class="k" style="background:#ff8a4c" href="zack.html?v=24"><span class="b" data-b="zk" aria-hidden="true"></span><h2>Zack!</h2><p>Karten für 2–8</p></a>
+<a class="k" style="background:#a996ff" href="krakel.html?v=1"><span class="b" data-c="kk" aria-hidden="true"></span><h2>Krickel&shy;krakel</h2><p>Malspiel für 2–12</p></a>
+<a class="k" style="background:#3fc7a4" href="rausda.html?v=17"><span class="b" data-b="rd" aria-hidden="true"></span><h2>Raus da!</h2><p>Brettspiel für 2–4</p></a>
+<a class="k" style="background:#4cc3c0" href="werbin.html?v=4"><span class="b" data-c="wb" aria-hidden="true"></span><h2>Wer bin ich?</h2><p>Fragespiel für 2–6</p></a>
+<a class="k" style="background:#f2857c" href="wuerfel.html?v=1"><span class="b" data-c="wp" aria-hidden="true"></span><h2>Würfel&shy;becher</h2><p>Würfeln für 2–6</p></a>
+<a class="k" style="background:#8fd0f4" href="kapelle.html?v=3"><span class="b" data-c="dk" aria-hidden="true"></span><h2>Dorf&shy;kapelle</h2><p>Musikspiel für 1–7</p></a>
+<a class="k" style="background:#8fdc7e" href="triathlon.html?v=1"><span class="b" data-c="ta" aria-hidden="true"></span><h2>Triathlon</h2><p>Rennspiel für 2–8</p></a>
+<a class="k" style="background:#7ed3ea" href="schubser.html?v=3"><span class="b" data-c="sb" aria-hidden="true"></span><h2>Schubser</h2><p>Eisrutschen für 2–12</p></a>
+<a class="k" style="background:#8fd45f" href="turmzoff.html?v=16"><span class="b" data-b="tz" aria-hidden="true"></span><h2>Turmzoff</h2><p>Turmkampf für 1–8</p></a>
+<a class="k" style="background:#62d6ff" href="blitzbirne.html?v=16"><span class="b" data-b="bb" aria-hidden="true"></span><h2>Blitzbirne</h2><p>Quiz für Kinder</p></a>
+<a class="k" style="background:#ff9ec7" href="taktlos.html?v=16"><span class="b" data-b="tkl" aria-hidden="true"></span><h2>Taktlos</h2><p>Musikquiz für 2–16</p></a>
+</div>
+<a class="s" href="statistik.html?v=18">Statistik und Spieler</a>
+<button id="weg" type="button" class="klein">Diese Figur von der Startseite nehmen</button></main>
+<script src="figur.js?v=15"></script>
+<script src="spieler.js?v=26"></script>
+<script src="wiese.js?v=1"></script>
+<script src="kanone.js?v=1"></script>
+<script src="turm3d.js?v=15"></script>
+<script src="bilder.js?v=1"></script>
+<script src="bilder2.js?v=7"></script>
+<script>
+(function(){
+const $=i=>document.getElementById(i),leer=e=>{while(e.firstChild)e.removeChild(e.firstChild)},klein=s=>String(s||'').trim().toLowerCase();
+// Raumcode (#AXXXX) und ?host an die Spiele weiterreichen
+const go=()=>{const c=location.hash.match(/^#[ABC][A-Z]{4}$/);if(c)[].forEach.call(document.querySelectorAll('.k'),a=>{a.href=a.getAttribute('href').split(/[&#]/)[0]+(/[?&]host\b/.test(location.search)?'&host':'')+c[0]})};go();addEventListener('hashchange',go);
+// Figuren dieses Handys. Wer schon in der Statistik steht, erscheint von selbst.
+const KEY='spiele-figuren';let F;try{F=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!F||!Array.isArray(F.liste))F={liste:[],aus:[]};
+const merk=()=>{try{localStorage.setItem(KEY,JSON.stringify(F))}catch(e){}},finde=n=>F.liste.filter(x=>klein(x.n)==klein(n))[0];
+const setze=(n,a)=>{const x=finde(n);if(x)x.a=a;else F.liste.push({n,a});F.aus=F.aus.filter(y=>y!=klein(n));merk();const k=DBS.finde(n);if(k)DBS.setzeBild(k.id,a)};
+const ich=DBS.ich();if(ich.name&&!finde(ich.name)&&F.aus.indexOf(klein(ich.name))<0)setze(ich.name,FIG.besser(ich.av));
+const alle=()=>{const l=F.liste.slice();DBS.bekannt(24).forEach(k=>{if(!l.some(x=>klein(x.n)==klein(k.name))&&F.aus.indexOf(klein(k.name))<0)l.push({n:k.name,a:k.av?FIG.besser(k.av):FIG.zufall(k.id)})});return l};
+const merke=v=>{try{sessionStorage.setItem('spiele-da',v)}catch(e){}},war=()=>{try{return sessionStorage.getItem('spiele-da')=='1'}catch(e){return false}};
+let W=null;const ruhig=!!window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,neueFigur=()=>{$('name').value='';zeigWer(true);$('name').focus()};$('mehr').onclick=neueFigur;
+function zeigWer(neu,still){if(W){W.ende();W=null}$('spiele').hidden=true;$('wer').hidden=false;const l=alle(),r=$('reihe');leer(r);if(!l.length)neu=true;$('neu').hidden=!neu;r.hidden=!!neu&&!!l.length;$('doch').hidden=!l.length;$('info').textContent='';const wiese=!neu&&!still&&!ruhig&&window.WIESE&&!FIG.kaputt;$('mehr').hidden=!wiese;$('wer').className=(l.length<3?'wenig':'')+(wiese?' wiese':'');
+  $('sub').textContent=l.length&&!neu?(wiese?'Tippe auf deine Figur. Tippst du auf die Wiese, kommen alle angerannt.':'Tippe auf deine Figur.'):'Bau dir eine Figur. Sie spielt dann überall mit.';const px=l.length<3?230:l.length<6?178:150;
+  if(neu&&!l.length)['F-3-1-1-3-3-3-0-4-1-1-0-0-1-1-0-0-0-0-2-5-9-0-10-0-0-0-0-1-2','F-2-2-0-2-10-6-5-3-1-1-1-1-2-0-0-1-0-0-0-6-2-1-10-0-4-0-0-3-1'].forEach(c=>r.appendChild(FIG.lebendig(c,200)));
+  if(wiese)W=WIESE(r,l,waehle,()=>{if(!$('wer').hidden)zeigWer(false,true)});else if(!neu){l.forEach(x=>{const b=document.createElement('button'),n=document.createElement('span');b.type='button';b.className='sp';n.className='n';n.textContent=x.n;b.appendChild(FIG.lebendig(x.a,px));b.appendChild(n);b.onclick=()=>waehle(x);r.appendChild(b)});
+    const b=document.createElement('button');b.type='button';b.className='sp neu';b.innerHTML='<i><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="M19 4v30M4 19h30" stroke="#22203a" stroke-width="7" stroke-linecap="round"/></svg></i><span class="n">Neue Figur</span>';b.onclick=neueFigur;r.appendChild(b)}scrollTo(0,0)}
+function waehle(x){setze(x.n,x.a);DBS.ich({name:x.n,av:x.a});zeigSpiele();try{history.pushState({s:1},'',location.href)}catch(e){}}
+function zeigSpiele(){const i=DBS.ich();merke('1');if(W){W.ende();W=null}$('wer').hidden=true;$('spiele').hidden=false;leer($('reihe'));$('hallo').textContent=i.name;leer($('ich'));$('ich').appendChild(FIG.lebendig(i.av,170));try{KACHELN();BILDER()}catch(e){}scrollTo(0,0)}
+const anfang=()=>{merke('0');zeigWer()};
+$('neu').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim().slice(0,14);if(!n){$('info').textContent='Erst einen Namen eintippen.';return $('name').focus()}if(alle().some(x=>klein(x.n)==klein(n))){$('info').textContent=n+' gibt es schon. Tippe auf „Zurück“ und wähle die Figur aus.';return}$('name').blur();FIG.editor(null,a=>waehle({n,a}))};
+$('doch').onclick=()=>zeigWer();$('wechsel').onclick=anfang;$('bild').onclick=()=>{const i=DBS.ich();FIG.editor(i.av,a=>{setze(i.name,a);DBS.ich({av:a});zeigSpiele()})};
+let an=0;$('weg').onclick=()=>{const b=$('weg');if(!an){an=1;b.textContent='Wirklich? Nochmal tippen. Die Statistik bleibt.';setTimeout(()=>{an=0;b.textContent='Diese Figur von der Startseite nehmen'},4000);return}const n=DBS.ich().name;F.liste=F.liste.filter(x=>klein(x.n)!=klein(n));if(F.aus.indexOf(klein(n))<0)F.aus.push(klein(n));merk();DBS.ich({name:'',av:''});anfang()};
+addEventListener('popstate',()=>{if($('wer').hidden)anfang()});addEventListener('pageshow',e=>{if(e.persisted&&war())zeigSpiele()});
+war()&&DBS.ich().name?zeigSpiele():zeigWer();
+})();
+</script></body></html>

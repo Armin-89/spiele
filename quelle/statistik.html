@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Statistik</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff3d6;color:#22203a;font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:hidden}
+#app{max-width:620px;margin:0 auto;padding:22px 18px 40px;padding-top:calc(22px + env(safe-area-inset-top))}
+h1,h2,button,.num{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400}h1{font-size:50px;line-height:1;margin:0 0 14px}h2{font-size:27px;line-height:1.15;margin:34px 0 10px}p{margin:0 0 10px}
+button{border:0;border-radius:14px;min-height:48px;padding:9px 15px;font-size:18px;color:#fff;background:#22203a;cursor:pointer;margin:0 8px 8px 0}button.hell{background:#fff;color:#22203a}button.rot{background:#c92a42}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid #2457d6;outline-offset:2px}
+input,select,textarea{width:100%;font:800 17px Nunito,sans-serif;padding:12px 14px;border:3px solid #22203a;border-radius:12px;background:#fff;color:#22203a;margin:4px 0 10px}label{display:block}
+.zeile{display:flex;align-items:center;width:100%;background:#fff;color:#22203a;border-radius:14px;padding:9px 12px;margin:0 0 7px;text-align:left;font:600 17px/1.3 Nunito,sans-serif}.zeile>*{margin-right:11px}.zeile>:last-child{margin-right:0}.weit{flex:1;min-width:0;overflow-wrap:anywhere}.zeile b{font-weight:800}.zeile small{display:block;font-size:14px}.num{font-size:24px;white-space:nowrap;text-align:right}
+.erster{background:#ffc928}.balken{height:12px;border-radius:7px;background:#eadfbe;overflow:hidden;margin:3px 0 11px}.balken i{display:block;height:100%;background:#08766d}.kopf{display:flex;align-items:center;margin-bottom:12px}.kopf .avatar{margin-right:16px}.kopf h2{margin:0}
+.zahlen{display:flex;flex-wrap:wrap;margin:0 -4px 6px}.zahlen div{flex:1 1 40%;background:#fff;border-radius:14px;padding:10px 13px;margin:4px;font-size:15px}.zahlen .num{display:block;font-size:30px;text-align:left}
+.meldung{background:#22203a;color:#fff;border-radius:12px;padding:11px 14px;margin:8px 0}a{color:#2457d6;font-weight:800}details{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:9px}summary{font-weight:800;cursor:pointer;min-height:30px}details>:nth-child(2){margin-top:12px}
+</style></head><body><main id="app"></main>
+<script>
+var A=Array.prototype,E=Element.prototype;if(!A.includes)A.includes=function(x){return this.indexOf(x)>=0};if(!E.replaceChildren)E.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};
+</script>
+<script src="figur.js?v=15"></script>
+<script src="spieler.js?v=26"></script>
+<script>
+(function(){
+// Home Assistant nur auf Knopfdruck: eigene Ablage, die alte wird geleert, damit statistik.js nichts mehr von selbst sendet
+const HAA='spiele-ha-adresse';let haA='';try{haA=localStorage.getItem(HAA)||''}catch(e){}if(!haA)haA=DBS.haUrl();DBS.setzeHa('');
+const setzeHa=v=>{haA=v;try{v?localStorage.setItem(HAA,v):localStorage.removeItem(HAA);return true}catch(e){return false}};if(haA)setzeHa(haA);
+// http ist nur im Heimnetz erlaubt, sonst muss es https sein
+const haOk=v=>{const m=/^(https?):\/\/([a-z0-9.-]+)(:\d{1,5})?\/api\/webhook\/[\w-]{8,}$/i.exec(v);if(!m)return false;if(m[1].toLowerCase()=='https')return true;const h=m[2].toLowerCase();if(/^[a-z0-9-]+\.local$/.test(h))return true;const z=h.split('.');if(z.length!=4||!z.every(x=>/^\d{1,3}$/.test(x)&&+x<256))return false;return z[0]==192&&z[1]==168||z[0]==10||z[0]==172&&z[1]>15&&z[1]<32};
+const app=document.getElementById('app');let spiel='',wen=null,alle=false,text='';
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const x in p)x=='class'?e.className=p[x]:x=='style'?e.setAttribute(x,p[x]):x in e?e[x]=p[x]:e.setAttribute(x,p[x]);e.append(...[].concat(...k).filter(x=>x!=null));return e};
+const nf=n=>Math.round(n).toLocaleString('de-DE'),tag=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})+', '+new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';
+const nm=id=>(DBS.hole(id)||{name:'Gelöscht'}).name,av=(id,px)=>DBS.bildEl((DBS.hole(id)||{}).av,px),mal=(n,e,m)=>n+' '+(n==1?e:m);
+const sag=t=>{text=t;zeig();const m=document.querySelector('.meldung');if(m)m.scrollIntoView({block:'center'})};
+// Sicherheitsabfrage im selben Knopf
+const sicher=(b,frage,f)=>{let an=false;const t=b.textContent;b.onclick=()=>{if(an)return f();an=true;b.textContent=frage;setTimeout(()=>{an=false;b.textContent=t},4000)};return b};
+function filter(){return el('div',{},[['','Alle Spiele'],...Object.entries(DBS.GAMES)].map(([k,n])=>el('button',{class:k==spiel?'':'hell','aria-pressed':k==spiel,onclick(){spiel=k;zeig()}},n)))}
+function liste(a){return a.spieler.map((p,i)=>el('button',{class:'zeile'+(i?'':' erster'),onclick(){wen=p.id;text='';zeig();scrollTo(0,0)}},el('b',{},i+1+'.'),av(p.id,48),el('span',{class:'weit'},el('b',{},nm(p.id)),el('small',{},mal(p.partien,'Partie','Partien')+', im Schnitt '+nf(p.punkte/(p.runden||1))+' Punkte je Runde')),el('span',{class:'num'},mal(p.siege,'Sieg','Siege'))))}
+function start(){const a=DBS.auswerten(spiel),R=Object.keys(DBS.SKILLS).filter(k=>a.rekorde[k]);
+  app.append(el('h1',{},'Statistik'),text?el('p',{class:'meldung',role:'status'},text):'');
+  if(!DBS.db.partien.length)app.append(el('p',{},'Hier ist noch nichts. Sobald auf diesem Handy als Gastgeber eine Partie bis zur Siegerehrung gespielt wurde, erscheint sie hier.'));
+  else{app.append(filter());if(!a.partien.length)app.append(el('p',{},'Von diesem Spiel gibt es noch keine Partie.'));
+    else{app.append(el('h2',{},'Bestenliste'),el('p',{},'Tippe jemanden an, um Stärken und Rekorde zu sehen.'),...liste(a));
+      if(R.length)app.append(el('h2',{},'Rekorde'),...R.map(k=>el('div',{class:'zeile'},av(a.rekorde[k].s,42),el('span',{class:'weit'},el('b',{},DBS.SKILLS[k][0]),el('small',{},nm(a.rekorde[k].s))),el('span',{class:'num',style:'font-size:19px'},DBS.SKILLS[k][1](a.rekorde[k].v)))));
+      const g=a.partien.slice().reverse();app.append(el('h2',{},'Letzte Partien'),...g.slice(0,alle?200:5).map(x=>el('details',{},el('summary',{},(DBS.GAMES[x.spiel]||x.spiel)+': '+x.erg.filter(r=>r.platz==1).map(r=>nm(r.s)).join(' & ')+(x.erg.some(r=>r.platz==1)?(x.erg.length>1?' gewinnt':' allein'):'Computer gewinnt')),el('p',{},tag(x.zeit)+', '+mal(x.runden,'Runde','Runden')),...x.erg.slice().sort((p,q)=>p.platz-q.platz).map(r=>el('p',{},r.platz+'. '+nm(r.s)+': '+nf(r.punkte)+' Punkte')),sicher(el('button',{class:'rot'},'Partie löschen'),'Wirklich löschen?',()=>{DBS.partieLoeschen(x.id);sag('Partie gelöscht.')}))),!alle&&g.length>5?el('button',{class:'hell',onclick(){alle=true;zeig()}},'Mehr anzeigen'):'')}}
+  const ta=el('textarea',{id:'sich',rows:3,'aria-label':'Sicherung einfügen',placeholder:'Sicherung hier einfügen'}),kopie=el('button',{class:'hell',onclick(){const t=DBS.sicherung(),raus=()=>{ta.value=t;ta.focus();ta.select();kopie.textContent='Text unten kopieren'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>kopie.textContent='Kopiert!',raus);else raus()}},'Sicherung kopieren');
+  app.append(el('h2',{},'Sichern und verbinden'),el('details',{},el('summary',{},'Sicherung'),el('p',{},'Alles liegt nur auf diesem Handy. Das iPhone kann es löschen, wenn du die Seite länger nicht öffnest. Kopiere die Sicherung ab und zu, z. B. in deine Notizen.'),kopie,ta,el('button',{onclick(){sag(DBS.einlesen(ta.value))}},'Sicherung einspielen')));
+  const u=el('input',{id:'ha',type:'url',value:haA,autocomplete:'off',autocapitalize:'off',spellcheck:false,placeholder:'http://192.168.x.x:8123/api/webhook/…'}),info=el('p',{role:'status'},'Klappt nur im Heim-WLAN. Es öffnet sich eine neue, meist leere Seite, die kannst du schließen. Warnt der Browser vor einer unsicheren Verbindung, trotzdem senden.'),
+    kasten=el('details',{},el('summary',{},'Home Assistant: '+(haA?'eingerichtet':'nicht eingerichtet')),el('p',{},'Die Adresse bleibt auf diesem Handy, gib sie nicht weiter. Gesendet wird nur, wenn du auf den Knopf tippst.'),el('label',{},'Webhook-Adresse',u),
+      el('button',{onclick(){const v=u.value.trim();if(v&&!haOk(v))return sag('Die Adresse passt nicht. Sie braucht /api/webhook/ und beginnt mit https:// oder im Heimnetz mit http://192.168.…');if(!setzeHa(v))return sag('Dieses Handy konnte die Adresse nicht speichern.');sag(v?'Gespeichert. Jetzt kannst du senden.':'Adresse entfernt.')}},'Adresse speichern'));
+  if(haA){const feld=el('input',{type:'hidden',name:'payload'});app.append(el('form',{id:'haform',method:'post',action:haA,target:'_blank','accept-charset':'utf-8',style:'margin:14px 0',onsubmit(){DBS.frisch();feld.value=DBS.sicherung();setTimeout(()=>{info.textContent='Abgeschickt um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr. Ob es angekommen ist, siehst du in Home Assistant.'},300)}},feld,el('button',{type:'submit'},'An Home Assistant senden'),info))}
+  else app.append(el('button',{style:'margin-top:14px',onclick(){kasten.open=true;u.focus()}},'An Home Assistant senden'));
+  app.append(kasten,el('p',{style:'margin-top:22px'},el('a',{href:'./'},'Zurück zu den Spielen')))}
+function person(){const s=DBS.hole(wen);if(!s){wen=null;return start()}const a=DBS.auswerten(spiel),p=a.spieler.find(x=>x.id==s.id);
+  app.append(el('button',{class:'hell',onclick(){wen=null;text='';zeig();scrollTo(0,0)}},'Zurück'),el('div',{class:'kopf'},FIG.lebendig(s.av||DBS.zufall(s.id),170),el('div',{},el('h2',{style:'font-size:40px'},s.name),s.auch&&s.auch.length?el('p',{},'auch: '+s.auch.join(', ')):'')),text?el('p',{class:'meldung',role:'status'},text):'',filter());
+  if(!p)app.append(el('p',{},'Hier noch nicht mitgespielt.'));else{
+    const Z=(z,t)=>el('div',{},el('span',{class:'num'},z),t);app.append(el('div',{class:'zahlen'},Z(p.siege,p.mehr?'Siege, '+Math.round(100*p.siege/p.mehr)+' % der Partien':'Siege'),Z(p.partien,p.partien==1?'Partie':'Partien'),Z(nf(p.best),'beste Punktzahl'),Z(nf(p.punkte/(p.runden||1)),'Punkte je Runde')));
+    const T=Object.entries(p.thema).sort((x,y)=>(y[1][1]>=3)-(x[1][1]>=3)||y[1][0]/y[1][1]-x[1][0]/x[1][1]);if(T.length)app.append(el('h2',{},'Stärken nach Thema'),...T.map(([t,[r,n]])=>el('div',{},el('span',{},el('b',{},t),': '+Math.round(100*r/n)+' % ('+r+' von '+n+')'),el('div',{class:'balken'},el('i',{style:'width:'+100*r/n+'%'})))));
+    const K=Object.keys(p.rek);if(K.length)app.append(el('h2',{},'Beste Leistungen'),...K.map(k=>el('div',{class:'zeile'},el('span',{class:'weit'},el('b',{},DBS.SKILLS[k][0]),a.rekorde[k].s==p.id?el('small',{},'Rekord aller Spieler'):''),el('span',{class:'num',style:'font-size:19px'},DBS.SKILLS[k][1](p.rek[k])))));
+    const D=Object.entries(p.duell);if(D.length)app.append(el('h2',{},'Duelle'),...D.map(([g,[x,y]])=>el('div',{class:'zeile'},av(g,42),el('span',{class:'weit'},'gegen '+nm(g)),el('span',{class:'num'},x+' : '+y))))}
+  const n=el('input',{id:'neu',maxLength:14,value:s.name,autocomplete:'off'}),o=DBS.bekannt(200).filter(x=>x.id!=s.id),sel=el('select',{id:'zu'},o.map(x=>el('option',{value:x.id},x.name)));
+  app.append(el('h2',{},'Bearbeiten'),el('button',{class:'hell',onclick(){DBS.editor(s.av,x=>{s.av=x;DBS.umbenennen(s.id,s.name);sag('Figur geändert.')},true)}},'Figur ändern'),el('label',{},'Name',n),el('button',{onclick(){sag(DBS.umbenennen(s.id,n.value)||'Name geändert.')}},'Name speichern'));
+  if(o.length){const b=sicher(el('button',{class:'rot'},'Zusammenlegen'),'Wirklich zusammenlegen?',()=>{const z=sel.value,e=DBS.zusammen(s.id,z);if(!e)wen=z;sag(e||'Zusammengelegt.')});app.append(el('label',{style:'margin-top:14px'},s.name+' ist dieselbe Person wie',sel),el('p',{},'Alle Partien wandern dorthin, der Name dort bleibt. Das lässt sich nicht rückgängig machen.'),b)}}
+function zeig(){app.replaceChildren();DBS.frisch();wen?person():start()}
+zeig();
+})();
+</script></body></html>
