@@ -27,3 +27,4 @@ summary{font-weight:800;cursor:pointer}
 .art{display:block;width:100%;height:auto;max-height:240px}
 #net{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--red);color:#fff;text-align:center;padding:9px;padding-bottom:calc(9px + env(safe-area-inset-bottom));font-weight:800}#net[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.zuschauer{flex:none}#app.tisch>.zuschauer{margin-top:0}.zuschauer p{text-align:center;font-weight:800;font-size:15px;margin:7px 0 5px}.zuschauer button{min-height:42px;font-size:17px;padding:6px 10px}.wahlbox .big{font-size:22px;text-align:center}.wahlbox .row{margin-top:11px}
